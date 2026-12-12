@@ -6,6 +6,7 @@ import {
 } from "astro/config";
 import tailwindcss from "@tailwindcss/vite";
 import mdx from "@astrojs/mdx";
+import react from "@astrojs/react";
 import sitemap from "@astrojs/sitemap";
 import { rehypeHeadingIds, unified } from "@astrojs/markdown-remark";
 import rehypeCallouts from "rehype-callouts";
@@ -27,6 +28,7 @@ export default defineConfig({
   base: "/",
   integrations: [
     mdx(),
+    react(),
     sitemap({
       filter: page =>
         config.features?.showArchives !== false || !/\/archives\/?$/.test(page),
@@ -66,6 +68,9 @@ export default defineConfig({
   },
   vite: {
     plugins: [tailwindcss()],
+    optimizeDeps: {
+      include: ["react", "react-dom", "react-dom/client", "react/jsx-runtime", "react/jsx-dev-runtime"],
+    },
     // 跨源隔离：mkxp-z 引擎（Changed）需要 SharedArrayBuffer，
     // 本地 dev 直接由服务器下发 COOP/COEP，不再依赖 Service Worker。
     server: {
@@ -79,11 +84,22 @@ export default defineConfig({
     {
       name: "Google Sans Code",
       cssVariable: "--font-google-sans-code",
-      provider: fontProviders.google(),
-      fallbacks: ["monospace"],
-      weights: [300, 400, 500, 600, 700],
-      styles: ["normal", "italic"],
-      formats: ["woff", "ttf"],
+      provider: fontProviders.local(),
+      fallbacks: ["Cascadia Code", "Consolas", "monospace"],
+      options: {
+        variants: [
+          {
+            src: ["./src/assets/fonts/GoogleSansCode-Variable.ttf"],
+            weight: "300 700",
+            style: "normal",
+          },
+          {
+            src: ["./src/assets/fonts/GoogleSansCode-Italic-Variable.ttf"],
+            weight: "300 700",
+            style: "italic",
+          },
+        ],
+      },
     },
   ],
   env: {

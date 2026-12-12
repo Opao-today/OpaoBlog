@@ -3,9 +3,9 @@ import { defineAstroPaperConfig } from "./src/types/config";
 export default defineAstroPaperConfig({
   site: {
     url: "https://opao.today",
-    title: "Opao团队的博客",
-    description: "Opao 团队的技术博客：项目动态、开发记录与经验分享。",
-    author: "Opao",
+    title: "Raven 的博客",
+    description: "Raven 的个人博客，记录技术、逆向与日常折腾。",
+    author: "Raven",
     profile: "https://github.com/Melody-Raven",
     ogImage: "default-og.jpg",
     lang: "zh-CN",

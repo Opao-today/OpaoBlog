@@ -24,7 +24,6 @@ function reflect(): void {
   const root = document.firstElementChild;
   root?.setAttribute("data-theme", themeValue);
   root?.classList.toggle("dark", themeValue === DARK);
-  document.querySelector("#theme-btn")?.setAttribute("aria-label", themeValue);
 
   // Fill <meta name="theme-color"> with the computed background colour so
   // Android's browser chrome matches the page background.
@@ -34,12 +33,17 @@ function reflect(): void {
     ?.setAttribute("content", bg);
 }
 
+function toggle(): void {
+  themeValue = themeValue === LIGHT ? DARK : LIGHT;
+  persist();
+}
+(window as unknown as { __toggleTheme?: () => void }).__toggleTheme = toggle;
+
 function setup(): void {
   reflect();
-  document.querySelector("#theme-btn")?.addEventListener("click", () => {
-    themeValue = themeValue === LIGHT ? DARK : LIGHT;
-    persist();
-  });
+  const btn = document.querySelector("#theme-btn");
+  // Liquid Glass ThemeToggle calls __toggleTheme itself (inside the sweep).
+  if (btn && !btn.hasAttribute("data-glass-host")) btn.addEventListener("click", toggle);
 }
 
 setup();

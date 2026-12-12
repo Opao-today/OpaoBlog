@@ -3,14 +3,13 @@ import { getRelativeLocaleUrl } from "astro:i18n";
 import { getCollection } from "astro:content";
 import IconMenuDeep from "@/assets/icons/IconMenuDeep.svg";
 import IconX from "@/assets/icons/IconX.svg";
-import IconSunHigh from "@/assets/icons/IconSunHigh.svg";
-import IconSearch from "@/assets/icons/IconSearch.svg";
-import IconMoon from "@/assets/icons/IconMoon.svg";
-import IconRss from "@/assets/icons/IconRss.svg";
-import { getAssetPath, stripBase, stripLocale } from "@/utils/withBase";
+import { stripBase, stripLocale } from "@/utils/withBase";
 import { postFilter } from "@/utils/postFilter";
 import { useTranslations } from "@/i18n";
 import config from "@/config";
+import ThemeToggle from "@/components/ThemeToggle";
+import NavTabs from "@/components/NavTabs";
+import GlassIconLink from "@/components/GlassIconLink";
 
 const { site, features } = config;
 
@@ -88,62 +87,17 @@ const navLinks = [
 
 <header class="topbar">
   <div class="topbar__inner">
-    <a
-      class="topbar__brand"
-      href={getRelativeLocaleUrl(locale, "")}
-      aria-label={t.nav.home}
-    >
-      <img src={getAssetPath("logo.png")} alt="" width="32" height="32" />
-      <span>{site.title}</span>
-    </a>
+    <div class="topbar__brand"><GlassIconLink client:load href={getRelativeLocaleUrl(locale, "")} label={t.nav.home} icon="home" />{hasPosts && <GlassIconLink client:idle href={rssHref} label="RSS" icon="rss" />}</div>
 
-    {
-      hasPosts && (
-        <a class="topbar__rss" href={rssHref} aria-label="RSS" title="RSS">
-          <IconRss class="size-5" />
-        </a>
-      )
-    }
+    
 
-    <nav class="topbar__nav" aria-label={t.nav.home}>
-      {
-        navLinks.map(link => (
-          <a
-            class:list={["topbar__link", { "topbar__link--active": link.active }]}
-            href={link.href}
-            aria-current={link.active ? "page" : undefined}
-          >
-            {link.label}
-          </a>
-        ))
-      }
-    </nav>
+    <nav class="topbar__nav" aria-label={t.nav.home}><NavTabs client:load transition:persist="topbar-nav" links={navLinks} label={t.nav.home} /></nav>
 
-    {
-      features.search !== false && hasPosts && (
-        <a
-          class="topbar__icon"
-          href={getRelativeLocaleUrl(locale, "search")}
-          aria-label={t.nav.search}
-          title={t.nav.search}
-        >
-          <IconSearch class="size-[22px]" />
-        </a>
-      )
-    }
+    {features.search !== false && hasPosts && <GlassIconLink client:idle href={getRelativeLocaleUrl(locale, "search")} label={t.nav.search} icon="search" />}
 
     {
       features.lightAndDarkMode && (
-        <button
-          id="theme-btn"
-          class="topbar__icon"
-          title={t.a11y.toggleTheme}
-          aria-label={t.a11y.toggleTheme}
-          aria-live="polite"
-        >
-          <IconMoon class="size-[22px] dark:hidden" />
-          <IconSunHigh class="hidden size-[22px] dark:block" />
-        </button>
+        <ThemeToggle client:load label={t.a11y.toggleTheme} />
       )
     }
 
@@ -181,173 +135,94 @@ const navLinks = [
     position: sticky;
     top: 0;
     z-index: 30;
-    background: var(--background);
+    background: var(--acrylic);
+    backdrop-filter: blur(30px) saturate(125%);
+    -webkit-backdrop-filter: blur(30px) saturate(125%);
     border-bottom: 1px solid var(--outline-variant);
     view-transition-name: topbar;
   }
-
   .topbar__inner {
     display: flex;
     align-items: center;
     gap: 8px;
     box-sizing: border-box;
-    max-width: var(--app-wide);
+    max-width: calc(var(--app-content) + 120px);
     height: var(--app-header-h);
     margin: 0 auto;
-    padding: 0 16px 0 24px;
+    padding: 0 16px;
   }
-
-  .topbar__brand {
+  .topbar__brand { gap: 8px !important;
     display: flex;
     align-items: center;
     gap: 10px;
     margin-right: auto;
     color: var(--foreground);
-    font-size: 18px;
+    font-size: 15px;
     font-weight: 600;
     text-decoration: none;
   }
-  .topbar__brand img {
-    width: 30px;
-    height: 30px;
-  }
 
-  .topbar__rss {
-    display: inline-grid;
-    place-items: center;
-    width: 28px;
-    height: 28px;
-    margin: 0 auto 0 4px;
-    border-radius: 50%;
-    color: var(--muted-foreground);
-    transition:
-      background-color 0.15s,
-      color 0.15s;
-  }
-  .topbar__rss:hover {
-    color: var(--accent);
-    background: color-mix(in srgb, var(--accent) 10%, transparent);
-  }
-
-  .topbar__nav {
-    display: flex;
-    align-items: center;
-    gap: 4px;
-  }
-
-  .topbar__link {
-    display: inline-flex;
-    align-items: center;
-    height: 36px;
-    padding: 0 14px;
-    border-radius: 18px;
-    color: var(--muted-foreground);
-    font-size: 14px;
-    font-weight: 500;
-    text-decoration: none;
-    white-space: nowrap;
-    transition:
-      background-color 0.15s,
-      color 0.15s;
-  }
-  .topbar__link:hover {
-    color: var(--foreground);
-    background: color-mix(in srgb, var(--foreground) 8%, transparent);
-  }
-  .topbar__link--active,
-  .topbar__link--active:hover {
-    color: var(--on-secondary-container);
-    background: var(--secondary-container);
-  }
+  .topbar__nav { display: flex; align-items: center; gap: 2px; margin-right: 8px; }
 
   .topbar__icon {
     display: inline-grid;
     place-items: center;
-    width: 40px;
-    height: 40px;
-    border-radius: 50%;
-    color: var(--muted-foreground);
-    transition:
-      background-color 0.15s,
-      color 0.15s;
-  }
-  .topbar__icon:hover {
+    width: 36px;
+    height: 36px;
+    border-radius: var(--radius-control);
     color: var(--foreground);
-    background: color-mix(in srgb, var(--foreground) 8%, transparent);
+    transition: background-color var(--dur-fast) var(--ease-fluent);
   }
-  .topbar__icon:focus-visible,
-  .topbar__link:focus-visible,
-  .topbar__rss:focus-visible,
-  .topbar__brand:focus-visible {
-    outline: 2px solid var(--accent);
-    outline-offset: 2px;
-  }
-
-  .topbar__menu {
-    display: none;
-  }
+  .topbar__icon:hover { background: var(--muted); }
+  .topbar__icon:active { opacity: 0.8; }
+  .topbar__menu { display: none; }
 
   .mobile-menu {
     display: none;
     flex-direction: column;
     gap: 2px;
-    padding: 8px 16px 12px;
-    border-top: 1px solid var(--outline-variant);
-    background: var(--background);
+    margin: 0 12px 12px;
+    padding: 4px;
+    background: var(--acrylic);
+    border: 1px solid var(--outline-variant);
+    border-radius: var(--radius-overlay);
+    box-shadow: var(--shadow-flyout);
+    animation: fluent-enter var(--dur-normal) var(--ease-fluent) both;
   }
   .mobile-menu__link {
-    padding: 12px 14px;
-    border-radius: 12px;
-    color: var(--muted-foreground);
-    font-size: 15px;
-    font-weight: 500;
-    text-decoration: none;
-  }
-  .mobile-menu__link:hover {
+    position: relative;
+    padding: 9px 14px;
+    border-radius: var(--radius-control);
     color: var(--foreground);
-    background: color-mix(in srgb, var(--foreground) 8%, transparent);
+    font-size: 14px;
+    text-decoration: none;
+    transition: background-color var(--dur-fast) var(--ease-fluent);
   }
-  .mobile-menu__link.is-active {
-    color: var(--on-secondary-container);
-    background: var(--secondary-container);
+  .mobile-menu__link:hover { background: var(--muted); }
+  .mobile-menu__link.is-active { background: var(--muted); font-weight: 600; }
+  .mobile-menu__link.is-active::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    top: 50%;
+    width: 3px;
+    height: 16px;
+    margin-top: -8px;
+    border-radius: 2px;
+    background: var(--accent);
   }
 
   @media (max-width: 760px) {
-    .topbar__nav {
-      display: none;
-    }
-    .topbar__menu {
-      display: inline-grid;
-    }
-    .mobile-menu:not([hidden]) {
-      display: flex;
-    }
-    .topbar__inner {
-      gap: 4px;
-      padding: 0 8px 0 16px;
-    }
-    .topbar__brand {
-      min-width: 0;
-      font-size: 16px;
-    }
-    .topbar__brand span {
-      overflow: hidden;
-      text-overflow: ellipsis;
-      white-space: nowrap;
-    }
-    .topbar__rss {
-      margin: 0;
-    }
+    .topbar__nav { display: none; }
+    .topbar__menu { display: inline-grid; }
+    .mobile-menu:not([hidden]) { display: flex; }
+    .topbar__inner { padding: 0 8px 0 16px; }
+    .topbar__brand { gap: 6px !important; min-width: 0; }
+    .topbar__inner { gap: 4px; padding: 0 6px 0 10px; }
+    .topbar__icon { width: 34px; height: 34px; }
   }
-
-  @media (max-width: 400px) {
-    .topbar__icon {
-      width: 36px;
-      height: 36px;
-    }
-    .topbar__rss {
-      display: none;
-    }
+  @media (max-width: 380px) {
+    .topbar__inner { gap: 2px; padding: 0 4px 0 8px; }
   }
 </style>
 

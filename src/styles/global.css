@@ -44,20 +44,57 @@
   max-width: var(--app-wide);
 }
 
-/* Material 3 style circular icon button used in the top bar */
+/* WinUI 3 subtle icon button */
 @utility icon-button {
-  @apply text-muted-foreground inline-grid size-10 place-items-center rounded-full;
-  transition:
-    background-color 0.15s,
-    color 0.15s;
+  @apply text-foreground inline-grid size-9 place-items-center;
+  border-radius: var(--radius-control);
+  transition: background-color var(--dur-fast) var(--ease-fluent);
 }
 @utility icon-button-hover {
-  &:hover {
-    @apply text-foreground;
-    background: color-mix(in srgb, currentColor 8%, transparent);
-  }
+  &:hover { background: var(--muted); }
+  &:active { opacity: 0.8; }
 }
 
+/* Acrylic card */
+@utility fluent-card {
+  background: var(--card);
+  border: 1px solid var(--outline-variant);
+  border-radius: var(--radius-overlay);
+  box-shadow: var(--shadow-card);
+  backdrop-filter: blur(30px) saturate(125%);
+  transition: background-color var(--dur-fast) var(--ease-fluent), transform var(--dur-normal) var(--ease-fluent);
+  &:hover { background: var(--card-hover); }
+}
 :target {
   scroll-margin-block: 1rem;
 }
+/* ---------- WinUI 3: Mica body ---------- */
+@layer base {
+  body { background: var(--mica); }
+}
+
+/* ---------- WinUI 3 page transitions (lightweight) ---------- */
+@keyframes winui-fade-out { to { opacity: 0; } }
+@keyframes winui-entrance { from { opacity: 0; transform: translateY(12px); } }
+@keyframes winui-drill-in { from { opacity: 0; transform: scale(0.97); } }
+@keyframes winui-back-in { from { opacity: 0; transform: scale(1.02); } }
+
+html:not([data-sweep])::view-transition-old(root),
+html:not([data-sweep])::view-transition-new(root) { will-change: opacity, transform; mix-blend-mode: normal; }
+html:not([data-sweep])::view-transition-old(root) { animation: winui-fade-out 100ms linear both; }
+html:not([data-sweep])::view-transition-new(root) { animation: winui-entrance 200ms var(--ease-fluent) both; }
+:root[data-nav="drill"]:not([data-sweep])::view-transition-new(root) { animation-name: winui-drill-in; animation-duration: 220ms; }
+:root[data-astro-transition="back"]:not([data-sweep])::view-transition-new(root) { animation-name: winui-back-in; }
+
+::view-transition-old(topbar),
+::view-transition-new(topbar),
+::view-transition-group(topbar) { animation: none; }
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) { animation: none !important; }
+  *, *::before, *::after { transition-duration: 0.01ms !important; animation-duration: 0.01ms !important; }
+}
+
+/* Theme sweep: let the topbar turn with the page */
+html[data-sweep] .topbar { view-transition-name: none !important; }

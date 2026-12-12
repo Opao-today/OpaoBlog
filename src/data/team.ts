@@ -23,7 +23,7 @@ export const teamMembers: TeamMember[] = [
     intro: [
       "骁亦他是一个热爱编程的人。",
       "他的主要兴趣爱好是 CSharp 混淆 / 反混淆 / 逆向（CrackMe），他非常喜欢福瑞文化，他是个 Gay，他喜欢嘴臭并且破解一些狗屎。",
-      "他欢迎Furry来扩列（他说他没有对象），发送你的QQ号到下方邮箱，仅限Furry。",
+      "他欢迎Furry来扩列，发送你的QQ号到下方邮箱，仅限Furry。",
     ],
     languages: ["CSharp", "Vue"],
     location: "中国重庆",

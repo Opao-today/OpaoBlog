@@ -1,4 +1,4 @@
----
+﻿---
 import { type CollectionEntry, getCollection, render } from "astro:content";
 import PostLayout from "@/layouts/PostLayout.astro";
 import Header from "@/components/Header.astro";
@@ -15,6 +15,7 @@ import BackButton from "./_components/BackButton.astro";
 import BackToTopButton from "./_components/BackToTopButton.astro";
 import AdjacentPostNav from "./_components/AdjacentPostNav.astro";
 import PostToc from "./_components/PostToc.astro";
+import ContentGate from "./_components/ContentGate.tsx";
 import Comments from "@/components/Comments.astro";
 import config from "@/config";
 
@@ -74,6 +75,7 @@ const {
   tags,
   hideEditPost,
   hideToc,
+  warning,
 } = post.data;
 
 const { Content, headings } = await render(post);
@@ -111,6 +113,8 @@ const ogImage = ogImageUrl
   <Header />
 
   <BackButton />
+
+  {warning && <ContentGate client:only="react" id={post.id} />}
 
   <main
     id="main-content"
@@ -208,7 +212,7 @@ const ogImage = ogImageUrl
     }
   }
 
-  let progressFrame = 0;
+  var progressFrame = 0;
   function scheduleProgress() {
     if (progressFrame) return;
     progressFrame = requestAnimationFrame(() => {

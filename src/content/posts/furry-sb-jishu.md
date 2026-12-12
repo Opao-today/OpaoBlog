@@ -8,6 +8,7 @@ tags:
   - 技术评论
   - LLM
   - YSSQ
+  - 福瑞圈
 featured: true
 draft: false
 ---
@@ -17,7 +18,7 @@ draft: false
 
 ![](https://testr2china.neoorigin.cn/img/1efed119ac8107df92bdf33c51959dd5.jpg)
 
-现在我们就来看看[某绒软件](https://www.huorong.cn/)的技术人员的一些奇异搞笑的操作，笔者认为看完的人可以阅读1337遍《[十万个为什么](https://baike.baidu.com/item/%E5%8D%81%E4%B8%87%E4%B8%AA%E4%B8%BA%E4%BB%80%E4%B9%88/13343755)》，令人忍俊不禁（某些头被门夹爆的[傻逼](https://baike.baidu.com/item/%E5%82%BB%E9%80%BC/977754)不要对号入座草你妈）
+现在我们就来看看某绒软件的技术人员的一些奇异搞笑的操作，笔者认为看完的人可以阅读1337遍《[十万个为什么](https://baike.baidu.com/item/%E5%8D%81%E4%B8%87%E4%B8%AA%E4%B8%BA%E4%BB%80%E4%B9%88/13343755)》，令人忍俊不禁（某些头被门夹爆的[傻逼](https://baike.baidu.com/item/%E5%82%BB%E9%80%BC/977754)不要对号入座草你妈）
 
 有一篇文章所说
 
@@ -30,7 +31,7 @@ draft: false
 
 ## 序章
 
-我们先说一下，[某绒](https://www.huorong.cn/)产品的的网站，由于实在忍不了一群二极管细胞装逼。
+我们先说一下，某绒产品的的网站，由于实在忍不了一群二极管细胞装逼。
 
 打开这个脑残软件我就感觉异常卡顿，并且会在控制台疯狂拉屎，差点给[视窗11专业版](https://3.cn/3-eRI9yE?jkl=@P6uVh5i7Ez@)砸掉了
 

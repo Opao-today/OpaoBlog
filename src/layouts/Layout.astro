@@ -42,22 +42,8 @@ const rssHref = getAssetPath("rss.xml");
 
     <!-- UI / body font (same as cubk.cn) -->
     <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
-    <link
-      rel="stylesheet"
-      href="https://cdn.jsdelivr.net/npm/harmonyos-sans-sc-webfont-splitted@1.1.0/dist/Regular.css"
-    />
-    <link
-      rel="stylesheet"
-      href="https://cdn.jsdelivr.net/npm/harmonyos-sans-sc-webfont-splitted@1.1.0/dist/Medium.css"
-    />
-    <link
-      rel="stylesheet"
-      href="https://cdn.jsdelivr.net/npm/harmonyos-sans-sc-webfont-splitted@1.1.0/dist/Semibold.css"
-    />
-    <link
-      rel="stylesheet"
-      href="https://cdn.jsdelivr.net/npm/harmonyos-sans-sc-webfont-splitted@1.1.0/dist/Bold.css"
-    />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/harmonyos-sans-sc-webfont-splitted@1.1.0/dist/Regular.css" media="print" onload="this.media='all'" />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/harmonyos-sans-sc-webfont-splitted@1.1.0/dist/Semibold.css" media="print" onload="this.media='all'" />
 
     <!-- Code font, also reused by dynamic OG image generation -->
     <Font
@@ -130,13 +116,24 @@ const rssHref = getAssetPath("rss.xml");
     </script>
 
     <ClientRouter />
+    <script is:inline>
+      document.addEventListener("astro:before-preparation", function (e) {
+        var p = e.to.pathname.replace(/\/$/, "");
+        var drill = /\/posts\/[^/]+$/.test(p) && !/\/posts\/\d+$/.test(p);
+        if (drill && e.direction !== "back") document.documentElement.dataset.nav = "drill";
+        else delete document.documentElement.dataset.nav;
+      });
+      document.addEventListener("astro:after-swap", function () {
+        requestAnimationFrame(function () { setTimeout(function () { delete document.documentElement.dataset.nav; }, 400); });
+      });
+    </script>
 
     <!-- 51.LA 统计 -->
     <script
       is:inline
       charset="UTF-8"
-      id="LA_COLLECT"
-      src="https://sdk.51.la/js-sdk-pro.min.js?id=3RzKezSwqK65VSXf&ck=3RzKezSwqK65VSXf&autoTrack=true&hashMode=true&screenRecord=true"
+      id="LA_COLLECT" async
+      src="https://sdk.51.la/js-sdk-pro.min.js?id=3RzKezSwqK65VSXf&ck=3RzKezSwqK65VSXf&autoTrack=true&hashMode=true"
     ></script>
   </head>
   <body
