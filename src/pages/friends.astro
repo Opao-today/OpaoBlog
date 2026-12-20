@@ -1,7 +1,6 @@
 ---
 import Layout from "@/layouts/Layout.astro";
 import Header from "@/components/Header.astro";
-import Breadcrumb from "@/components/Breadcrumb.astro";
 import Main from "@/components/Main.astro";
 import Footer from "@/components/Footer.astro";
 import config from "@/config";
@@ -10,11 +9,9 @@ type Friend = {
   name: string;
   url: string;
   desc: string;
-  /** 头像地址，可省略；省略时显示站点名首字 */
   avatar?: string;
 };
 
-// 在这里添加友链即可：name 站点名 / url 地址 / desc 一句话介绍 / avatar 头像
 const friends: Friend[] = [
   {
     name: "小辞",
@@ -36,8 +33,6 @@ const friends: Friend[] = [
   description={`${config.site.title} 的友情链接`}
 >
   <Header />
-
-  <Breadcrumb />
 
   <Main pageTitle="友链" pageDesc="一路同行的朋友们">
     <ul class="friend-grid">

@@ -1,0 +1,168 @@
+---
+import type { CollectionEntry } from "astro:content";
+import dayjs from "dayjs";
+import utc from "dayjs/plugin/utc";
+import timezone from "dayjs/plugin/timezone";
+import IconArrowRight from "@/assets/icons/IconArrowRight.svg";
+import { getPostUrl } from "@/utils/getPostPaths";
+import { toTransitionName } from "@/utils/toTransitionName";
+import { resolveTimezone } from "@/utils/resolveTimezone";
+import config from "@/config";
+
+dayjs.extend(utc);
+dayjs.extend(timezone);
+
+type Props = {
+  posts: CollectionEntry<"posts">[];
+};
+
+const { posts } = Astro.props;
+
+function getReadingTime(body: string | undefined) {
+  const text = (body ?? "")
+    .replace(/```[\s\S]*?```/g, "")
+    .replace(/!\[[^\]]*\]\([^)]*\)/g, "")
+    .trim();
+  const cjk = (text.match(/[\u4e00-\u9fff]/g) ?? []).length;
+  const words = (text.replace(/[\u4e00-\u9fff]/g, " ").match(/[A-Za-z0-9_]+/g) ?? [])
+    .length;
+  return Math.max(1, Math.ceil(cjk / 300 + words / 200));
+}
+---
+
+<ul class="post-list">
+  {
+    posts.map(post => {
+      const { id, data, filePath, body } = post;
+      const { title, description, pubDatetime, modDatetime, timezone: tz } =
+        data;
+      const isModified = modDatetime && modDatetime > pubDatetime;
+      const datetime = dayjs(isModified ? modDatetime : pubDatetime).tz(
+        resolveTimezone(tz ?? config.site.timezone)
+      );
+      const date = datetime.format("YYYY-MM-DD");
+      const minutes = getReadingTime(body);
+
+      return (
+        <li class="post">
+          <a
+            class="post__link"
+            href={getPostUrl(id, filePath, Astro.currentLocale)}
+          >
+            <div class="post__main">
+              <p class="post__meta">
+                <time datetime={datetime.toISOString()}>{date}</time>
+                <span aria-hidden="true">·</span>
+                <span>{minutes} 分钟阅读</span>
+              </p>
+              <h3
+                class="post__title"
+                transition:name={toTransitionName(id)}
+              >
+                {title}
+              </h3>
+              {description && <p class="post__summary">{description}</p>}
+            </div>
+            <IconArrowRight class="post__arrow" aria-hidden="true" />
+          </a>
+        </li>
+      );
+    })
+  }
+</ul>
+
+<style>
+  .post-list {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .post {
+    margin: 0;
+  }
+
+  .post__link {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    column-gap: 24px;
+    padding: 24px 0;
+    color: inherit;
+    text-decoration: none;
+  }
+  .post__link:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 4px;
+    border-radius: 6px;
+  }
+
+  .post__main {
+    min-width: 0;
+  }
+
+  .post__meta {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin: 0;
+    color: var(--muted-foreground);
+    font-size: 13px;
+    line-height: 1.5;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .post__title {
+    margin: 8px 0 0;
+    font-size: 19px;
+    font-weight: 600;
+    line-height: 1.4;
+    color: var(--foreground);
+    transition: color var(--dur-fast) var(--ease-fluent);
+  }
+  .post__link:hover .post__title {
+    color: var(--accent);
+  }
+
+  .post__summary {
+    margin: 6px 0 0;
+    font-size: 14px;
+    line-height: 1.7;
+    color: var(--muted-foreground);
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+
+  .post__arrow {
+    width: 20px;
+    height: 20px;
+    color: var(--muted-foreground);
+    opacity: 0.7;
+    transition:
+      transform var(--dur-fast) var(--ease-fluent),
+      color var(--dur-fast) var(--ease-fluent),
+      opacity var(--dur-fast) var(--ease-fluent);
+  }
+  .post__link:hover .post__arrow {
+    color: var(--accent);
+    opacity: 1;
+    transform: translateX(4px);
+  }
+
+  @media (max-width: 640px) {
+    .post__link {
+      column-gap: 12px;
+      padding: 20px 0;
+    }
+    .post__title {
+      font-size: 17px;
+    }
+    .post__arrow {
+      width: 18px;
+      height: 18px;
+    }
+  }
+</style>

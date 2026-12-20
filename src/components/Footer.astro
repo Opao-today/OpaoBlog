@@ -1,14 +1,11 @@
 ---
 import type { HTMLAttributes } from "astro/types";
-import { useTranslations } from "@/i18n";
 
 type Props = {
   noMarginTop?: boolean;
 } & HTMLAttributes<"footer">;
 
 const { noMarginTop = false, class: className, ...attrs } = Astro.props;
-
-const t = useTranslations(Astro.currentLocale);
 const currentYear = new Date().getFullYear();
 ---
 
@@ -17,28 +14,18 @@ const currentYear = new Date().getFullYear();
   {...attrs}
 >
   <div class="footer__inner">
-    <span class="footer__copy">
-      {t.footer.copyright} &#169; {currentYear} · {t.footer.allRightsReserved}
-    </span>
+    <span class="footer__copy">Copyright &#169; {currentYear} Raven. All rights reserved.</span>
   </div>
 </footer>
 
 <style>
   .footer__inner {
     display: flex;
-    flex-direction: column;
     align-items: center;
-    justify-content: space-between;
-    gap: 8px;
+    justify-content: center;
     padding: 24px 0;
     border-top: 1px solid var(--outline-variant);
     color: var(--muted-foreground);
     font-size: 13px;
-  }
-
-  @media (min-width: 640px) {
-    .footer__inner {
-      flex-direction: row;
-    }
   }
 </style>

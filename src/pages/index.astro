@@ -1,22 +1,26 @@
 ---
-import { getCollection } from "astro:content";
 import { getRelativeLocaleUrl } from "astro:i18n";
 import Layout from "@/layouts/Layout.astro";
 import Header from "@/components/Header.astro";
 import Footer from "@/components/Footer.astro";
-import Card from "@/components/Card.astro";
-import { getSortedPosts } from "@/utils/getSortedPosts";
-import { postFilter } from "@/utils/postFilter";
+import IconGithub from "@/assets/icons/socials/github.svg";
+import IconMail from "@/assets/icons/socials/mail.svg";
 import config from "@/config";
 import { teamMembers } from "@/data/team";
 
 const locale = Astro.currentLocale ?? config.site.lang;
 const homePath = getRelativeLocaleUrl(locale, "");
+const aboutUrl = getRelativeLocaleUrl(locale, "about");
+const { site } = config;
 
-// Auto-detect: only show the article section when there are published posts
-const posts = await getCollection("posts", postFilter);
-const hasPosts = posts.length > 0;
-const recentPosts = getSortedPosts(posts).slice(0, 5);
+const member = teamMembers[0];
+const qqUrl = "https://qm.qq.com/q/CeQjgArxvk";
+const githubUrl =
+  config.socials.find(social => social.name === "github")?.url ??
+  site.profile ??
+  "https://github.com/Melody-Raven";
+const email = member?.email;
+
 ---
 
 <Layout>
@@ -27,237 +31,453 @@ const recentPosts = getSortedPosts(posts).slice(0, 5);
     data-home-path={homePath}
     class="home"
   >
-    <h1>Raven 的博客</h1>
-    <p>Raven 的个人博客，记录技术、逆向与日常折腾。</p>
-    <p>QQ群：<a href="https://qm.qq.com/q/CeQjgArxvk" target="_blank" rel="noopener noreferrer">626828496</a></p>
-    <ul class="team">
-      {
-        teamMembers.map(member => (
-          <li class="team__member">
-            <div class="team__head">
-              <img
-                class="team__avatar"
-                src={member.avatar}
-                alt={`${member.name} 的头像`}
-                width="64"
-                height="64"
-                loading="lazy"
-              />
-              <div class="team__heading">
-                <strong class="team__name">{member.name}</strong>
-                <ul class="team__tags">
-                  {member.languages.map(lang => (
-                    <li class="team__tag">{lang}</li>
-                  ))}
-                </ul>
-              </div>
-            </div>
-            <p class="team__intro">
-              {member.intro.map(line => (
-                <span class="team__line">{line}</span>
-              ))}
-            </p>
-            <ul class="team__meta">
-              <li>
-                <strong>居住地</strong>：{member.location}
-              </li>
-              <li>
-                <strong>邮箱</strong>：<a href={`mailto:${member.email}`}>
-                  {member.email}
-                </a>
-              </li>
-            </ul>
-          </li>
-        ))
-      }
-    </ul>
+    <section class="hero">
+      <div class="hero__title-row">
+        <h1 class="hero__name">{site.author}</h1>
+        <img
+          class="hero__badge"
+          src="https://testr2china.neoorigin.cn/img/710445c47638f86cecc8f32b42dd21fc.jpg"
+          alt="站点图片"
+          width="160"
+          height="160"
+        />
+      </div>
+      <div class="hero__intro">
+        <p>Raven他是一个热爱编程的人。</p>
+        <p>
+          他的主要兴趣爱好是 CSharp 混淆 / 反混淆 / 逆向（CrackMe），他非常喜欢福瑞文化，他是个
+          Gay，他喜欢嘴臭并且破解一些狗屎。
+        </p>
+        <p>他欢迎Furry来扩列，发送你的QQ号到下方邮箱，仅限Furry。</p>
+      </div>
 
-    {
-      hasPosts && (
-        <>
-          <h2>最近文章</h2>
-          <ul class="post-list">
-            {recentPosts.map(post => (
-              <Card {...post} />
-            ))}
-          </ul>
-        </>
-      )
-    }
+      <div class="hero__showcases">
+        <button
+          class="hero__showcase hero__showcase--left"
+          type="button"
+          data-full="/images/crackme-dnspy.png"
+          aria-label="Crackme"
+        >
+          <img
+            src="/images/crackme-dnspy.png"
+            alt="Crackme"
+            width="1920"
+            height="1040"
+            loading="lazy"
+          />
+          <span class="hero__showcase__caption">Crackme</span>
+        </button>
+        <button
+          class="hero__showcase hero__showcase--right"
+          type="button"
+          data-full="/images/hvm-shield.png"
+          aria-label="SkidGuard HVM"
+        >
+          <img
+            src="/images/hvm-shield.png"
+            alt="SkidGuard HVM"
+            width="1920"
+            height="1040"
+            loading="lazy"
+          />
+          <span class="hero__showcase__caption">SkidGuard HVM</span>
+        </button>
+      </div>
+
+      <dialog class="hero__lightbox" aria-label="图片放大预览">
+        <button class="hero__lightbox__close" type="button" aria-label="关闭放大预览">×</button>
+        <img class="hero__lightbox__image" src="" alt="" />
+      </dialog>
+
+      <div class="hero__socials">
+        <a
+          class="hero__social"
+          href={githubUrl}
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          <IconGithub aria-hidden="true" />
+          GitHub
+        </a>
+        <a
+          class="hero__social"
+          href={qqUrl}
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          <svg
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.8"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            aria-hidden="true"
+          >
+            <path
+              d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"
+            ></path>
+          </svg>
+          QQ 群
+        </a>
+        {
+          email && (
+            <a class="hero__social" href={`mailto:${email}`}>
+              <IconMail aria-hidden="true" />
+              邮箱
+            </a>
+          )
+        }
+        <a class="hero__social" href={aboutUrl}>
+          <svg
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.8"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            aria-hidden="true"
+          >
+            <circle cx="12" cy="12" r="9"></circle>
+            <path d="M12 11v5"></path>
+            <path d="M12 7.5h.01"></path>
+          </svg>
+          关于
+        </a>
+      </div>
+    </section>
   </main>
   <Footer />
 </Layout>
 
 <style>
   .home {
+    width: 100%;
     max-width: var(--app-home);
     margin: 0 auto;
-    padding: 32px 24px 56px;
-    width: 100%;
+    padding: 88px 24px 72px;
   }
 
-  .home h1 {
-    margin: 0 0 16px;
-    padding-bottom: 0.3em;
-    border-bottom: 1px solid var(--outline-variant);
-    font-size: 28px;
-    line-height: 1.25;
-    font-weight: 600;
-  }
-
-  .home h2 {
-    margin: 32px 0 12px;
-    font-size: 24px;
-    line-height: 1.3;
-    font-weight: 600;
-  }
-
-  .home p {
-    margin: 0 0 16px;
-  }
-
-  .home ul {
-    margin: 0 0 16px;
-    padding-left: 1.5rem;
-    list-style: disc;
-  }
-
-  .home li {
-    margin: 6px 0;
-  }
-
-  .home .team {
-    display: grid;
-    gap: 16px;
-    margin: 0 0 16px;
-    padding-left: 0;
-    list-style: none;
-  }
-
-  .home .team__member {
-    margin: 0;
-    padding: 20px 24px;
-    list-style: none;
-    border: 1px solid var(--outline-variant);
-    border-radius: 8px;
-    background: var(--card);
-    box-shadow: 0 1px 2px rgba(0,0,0,.06);
-    transition: background-color var(--dur-fast) var(--ease-fluent);
-  }
-  .home .team__member:hover {
-    background: var(--card-hover);
-  }
-
-  .team__head {
-    display: flex;
-    align-items: center;
-    gap: 16px;
-  }
-
-  .team__avatar {
-    flex-shrink: 0;
-    width: 56px;
-    height: 56px;
-    border-radius: 50%;
-    object-fit: cover;
-  }
-
-  .team__heading {
+  .hero {
     display: flex;
     flex-direction: column;
-    gap: 6px;
+    align-items: flex-start;
+    min-height: min(52vh, 460px);
+    margin: 0 0 64px;
+    padding: 12px 0 36px;
   }
 
-  .team__name {
-    font-size: 18px;
-    font-weight: 600;
-  }
-
-  .home .team__tags {
+  .hero__title-row {
     display: flex;
-    flex-wrap: wrap;
-    gap: 6px;
-    margin: 0;
-    padding: 0;
-    list-style: none;
+    flex-wrap: nowrap;
+    align-items: center;
+    gap: clamp(20px, 4vw, 48px);
+    max-width: 100%;
   }
 
-  .home .team__tag {
-    margin: 0;
-    padding: 0 8px;
-    border-radius: 4px;
-    background: var(--muted);
-    color: var(--muted-foreground);
-    font-size: 12px;
-    line-height: 22px;
-  }
-
-  .team__intro {
-    margin: 16px 0;
-    line-height: 1.75;
+  .hero__name {
+    position: relative;
+    /* 大字字号大，字形左侧留白会被放大，负边距做视觉左对齐 */
+    margin: 0 0 0 -0.06em;
     color: var(--foreground);
+    font-size: clamp(76px, 13vw, 156px);
+    font-weight: 800;
+    line-height: 0.92;
+    letter-spacing: -0.065em;
+    font-synthesis-weight: none;
+    text-wrap: balance;
+    white-space: nowrap;
+    animation: hero-enter 520ms cubic-bezier(0.16, 1, 0.3, 1) both;
   }
 
-  .team__line {
+  /* fatality.win 的 RGB 通道分离：悬停时粉/蓝两层影子绕着字来回跳 */
+  .hero__name:hover {
+    animation:
+      hero-enter 520ms cubic-bezier(0.16, 1, 0.3, 1) both,
+      ft-glitch 650ms cubic-bezier(0.25, 0.46, 0.45, 0.94) infinite;
+  }
+
+  @keyframes ft-glitch {
+    0% {
+      text-shadow: none;
+    }
+    25% {
+      text-shadow:
+        -2px -2px 0 #eb055a,
+        2px 2px 0 #4632f0;
+    }
+    50% {
+      text-shadow:
+        2px -2px 0 #eb055a,
+        -2px 2px 0 #4632f0;
+    }
+    75% {
+      text-shadow:
+        -2px 2px 0 #eb055a,
+        2px -2px 0 #4632f0;
+    }
+    100% {
+      text-shadow:
+        2px 2px 0 #eb055a,
+        -2px -2px 0 #4632f0;
+    }
+  }
+
+  .hero__badge {
+    flex: 0 0 auto;
+    width: clamp(104px, 12vw, 160px);
+    height: clamp(104px, 12vw, 160px);
+    border: 1px solid var(--outline-variant);
+    border-radius: 20px;
+    object-fit: cover;
+    background: var(--surface-container);
+    box-shadow: var(--shadow-card);
+  }
+
+  @keyframes hero-enter {
+    from {
+      transform: translateY(10px);
+    }
+    to {
+      transform: translateY(0);
+    }
+  }
+
+  .hero__intro {
+    max-width: 640px;
+    margin: 30px 0 0;
+  }
+  .hero__intro p {
+    margin: 0 0 6px;
+    color: var(--foreground);
+    opacity: 0.88;
+    font-size: 16px;
+    line-height: 1.75;
+  }
+  .hero__intro p:last-child {
+    margin-bottom: 0;
+  }
+
+  .hero__showcases {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 20px;
+    align-items: start;
+    width: min(100%, 900px);
+    margin: 32px 0 0;
+  }
+  .hero__showcase {
+    position: relative;
     display: block;
+    width: 100%;
+    padding: 0;
+    border: none;
+    border-radius: 0;
+    overflow: hidden;
+    appearance: none;
+    background: none;
+    box-shadow: none;
+    color: var(--foreground);
+    text-align: left;
+    cursor: zoom-in;
+    transform-origin: center center;
+    transition: transform 420ms cubic-bezier(0.16, 1, 0.3, 1);
+  }
+  .hero__showcase--left {
+    transform: rotate(-2.5deg);
+  }
+  .hero__showcase--right {
+    transform: rotate(2.5deg) translateY(24px);
+  }
+  .hero__showcase img {
+    display: block;
+    width: 100%;
+    height: auto;
+    border-radius: 14px;
+  }
+  .hero__showcase:hover,
+  .hero__showcase:focus-visible {
+    transform: rotate(0deg) scale(1.02);
+    z-index: 1;
+  }
+  .hero__showcase:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 4px;
+  }
+  .hero__showcase__caption {
+    position: absolute;
+    left: 16px;
+    bottom: 14px;
+    color: var(--foreground);
+    font-size: 14px;
+    font-weight: 600;
+    text-shadow: 0 1px 4px rgb(0 0 0 / 0.8);
+    pointer-events: none;
   }
 
-  .home .team__meta {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 4px 24px;
-    margin: 0;
-    padding: 12px 0 0;
-    border-top: 1px solid var(--outline-variant);
-    list-style: none;
-    color: var(--muted-foreground);
+  .hero__lightbox {
+    position: fixed;
+    inset: 0;
+    margin: auto;
+    width: fit-content;
+    height: fit-content;
+    max-width: 92vw;
+    max-height: 92vh;
+    padding: 0;
+    border: none;
+    border-radius: 0;
+    background: transparent;
+    box-shadow: none;
+    color: var(--foreground);
+    overflow: visible;
   }
-
-  .home .team__meta li {
-    margin: 0;
-    font-size: 13px;
+  .hero__lightbox::backdrop {
+    background: rgb(0 0 0 / 0.82);
   }
-  .home .post-list {
-    margin: 0 0 16px;
-    padding-left: 0;
-    list-style: none;
-    border-top: 1px solid var(--outline-variant);
+  .hero__lightbox__close {
+    position: fixed;
+    top: 16px;
+    right: 20px;
+    padding: 0;
+    border: none;
+    appearance: none;
+    background: none;
+    color: #fff;
+    cursor: pointer;
+    font-size: 30px;
+    line-height: 1;
+    text-shadow: 0 1px 4px rgb(0 0 0 / 0.6);
   }
-
-  .home .post-list > li {
-    margin: 0;
-    list-style: none;
+  .hero__lightbox__image {
+    display: block;
+    max-width: 92vw;
+    max-height: 92vh;
+    margin: 0 auto;
+    border-radius: 0;
   }
-
-  .home a {
+  .hero__link {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    margin-top: 14px;
     color: var(--accent);
+    font-size: 14px;
     text-decoration: none;
   }
-  .home a:hover {
+  .hero__link:hover {
     text-decoration: underline;
     text-underline-offset: 4px;
   }
 
+  .hero__socials {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px 24px;
+    margin-top: 28px;
+  }
+  .hero__social {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    color: var(--muted-foreground);
+    font-size: 14px;
+    text-decoration: none;
+    transition: color var(--dur-fast) var(--ease-fluent);
+  }
+  .hero__social:hover {
+    color: var(--foreground);
+  }
+  .hero__social :global(svg) {
+    flex-shrink: 0;
+    width: 17px;
+    height: 17px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .hero__name {
+      animation: none;
+    }
+    .hero__name:hover {
+      animation: none;
+    }
+    .hero__showcase {
+      transition: none;
+    }
+    .hero__lightbox[open] {
+      animation: none;
+    }
+  }
+
   @media (max-width: 760px) {
     .home {
-      padding: 24px 16px 48px;
+      padding: 56px 20px 56px;
     }
-    .home h1 {
-      font-size: 24px;
+    .hero {
+      min-height: 340px;
+      margin-bottom: 56px;
+      padding: 8px 0 28px;
     }
-    .home h2 {
-      font-size: 20px;
+    .hero__title-row {
+      gap: 14px;
+    }
+    .hero__name {
+      font-size: clamp(56px, 18vw, 96px);
+    }
+    .hero__badge {
+      width: clamp(72px, 18vw, 104px);
+      height: clamp(72px, 18vw, 104px);
+      border-radius: 14px;
+    }
+    .hero__intro {
+      margin-top: 24px;
+    }
+    .hero__intro p {
+      font-size: 15px;
+    }
+    .hero__showcases {
+      display: flex;
+      flex-direction: column;
+      gap: 24px;
+      margin-top: 28px;
+    }
+    .hero__showcase--left {
+      transform: rotate(-1.5deg);
+    }
+    .hero__showcase--right {
+      transform: rotate(1.5deg);
+    }
+    .hero__socials {
+      margin-top: 24px;
     }
   }
 </style>
 
 <script>
   document.addEventListener("astro:page-load", () => {
-    const indexLayout = (document.querySelector("#main-content") as HTMLElement)
-      ?.dataset;
+    const indexLayout = (document.querySelector("#main-content") as HTMLElement)?.dataset;
     const baseRoot = import.meta.env.BASE_URL.replace(/\/?$/, "/");
     if (indexLayout?.layout) {
       sessionStorage.setItem("backUrl", indexLayout.homePath ?? baseRoot);
     }
+
+    const lightbox = document.querySelector<HTMLDialogElement>(".hero__lightbox");
+    const lightboxImage = document.querySelector<HTMLImageElement>(".hero__lightbox__image");
+    const closeButton = document.querySelector<HTMLButtonElement>(".hero__lightbox__close");
+    if (!lightbox || !lightboxImage || !closeButton) return;
+
+    document.querySelectorAll<HTMLButtonElement>(".hero__showcase").forEach(card => {
+      card.addEventListener("click", () => {
+        lightboxImage.src = card.dataset.full ?? "";
+        lightboxImage.alt = card.querySelector("img")?.alt ?? "";
+        lightbox.showModal();
+        closeButton.focus();
+      });
+    });
+
+    closeButton.addEventListener("click", () => lightbox.close());
+    lightbox.addEventListener("click", event => {
+      if (event.target === lightbox) lightbox.close();
+    });
   });
 </script>

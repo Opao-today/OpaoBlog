@@ -11,7 +11,7 @@ import ThemeToggle from "@/components/ThemeToggle";
 import NavTabs from "@/components/NavTabs";
 import GlassIconLink from "@/components/GlassIconLink";
 
-const { site, features } = config;
+const { features } = config;
 
 const locale = Astro.currentLocale ?? config.site.lang;
 const t = useTranslations(locale);
@@ -37,41 +37,19 @@ const isActive = (path: string) => {
 const rssHref = `${import.meta.env.BASE_URL.replace(/\/?$/, "/")}rss.xml`;
 
 const navLinks = [
-  ...(hasPosts
-    ? [
-        {
-          href: getRelativeLocaleUrl(locale, "posts"),
-          label: t.nav.posts,
-          active: isActive("/posts"),
-        },
-      ]
-    : []),
-  ...(hasPosts && features.showArchives
-    ? [
-        {
-          href: getRelativeLocaleUrl(locale, "archives"),
-          label: t.nav.archives,
-          active: isActive("/archives"),
-        },
-      ]
-    : []),
-  ...(hasPosts
-    ? [
-        {
-          href: getRelativeLocaleUrl(locale, "tags"),
-          label: t.nav.tags,
-          active: isActive("/tags"),
-        },
-      ]
-    : []),
   {
-    href: getRelativeLocaleUrl(locale, "about"),
-    label: t.nav.about,
-    active: isActive("/about"),
+    href: getRelativeLocaleUrl(locale, ""),
+    label: t.nav.home,
+    active: isActive("/"),
+  },
+  {
+    href: getRelativeLocaleUrl(locale, "blog"),
+    label: "博客",
+    active: isActive("/blog"),
   },
   {
     href: getRelativeLocaleUrl(locale, "friends"),
-    label: locale.startsWith("zh") ? "友链" : "Friends",
+    label: "友链",
     active: isActive("/friends"),
   },
 ];
@@ -87,13 +65,31 @@ const navLinks = [
 
 <header class="topbar">
   <div class="topbar__inner">
-    <div class="topbar__brand"><GlassIconLink client:load href={getRelativeLocaleUrl(locale, "")} label={t.nav.home} icon="home" />{hasPosts && <GlassIconLink client:idle href={rssHref} label="RSS" icon="rss" />}</div>
+    <div class="topbar__brand">
+      {hasPosts && (
+        <GlassIconLink client:idle href={rssHref} label="RSS" icon="rss" />
+      )}
+    </div>
 
-    
+    <nav class="topbar__nav" aria-label={t.nav.home}>
+      <NavTabs
+        client:load
+        transition:persist="topbar-nav"
+        links={navLinks}
+        label={t.nav.home}
+      />
+    </nav>
 
-    <nav class="topbar__nav" aria-label={t.nav.home}><NavTabs client:load transition:persist="topbar-nav" links={navLinks} label={t.nav.home} /></nav>
-
-    {features.search !== false && hasPosts && <GlassIconLink client:idle href={getRelativeLocaleUrl(locale, "search")} label={t.nav.search} icon="search" />}
+    {
+      features.search !== false && hasPosts && (
+        <GlassIconLink
+          client:idle
+          href={getRelativeLocaleUrl(locale, "search")}
+          label={t.nav.search}
+          icon="search"
+        />
+      )
+    }
 
     {
       features.lightAndDarkMode && (
@@ -151,7 +147,8 @@ const navLinks = [
     margin: 0 auto;
     padding: 0 16px;
   }
-  .topbar__brand { gap: 8px !important;
+  .topbar__brand {
+    gap: 8px !important;
     display: flex;
     align-items: center;
     gap: 10px;
@@ -162,7 +159,12 @@ const navLinks = [
     text-decoration: none;
   }
 
-  .topbar__nav { display: flex; align-items: center; gap: 2px; margin-right: 8px; }
+  .topbar__nav {
+    display: flex;
+    align-items: center;
+    gap: 2px;
+    margin-right: 8px;
+  }
 
   .topbar__icon {
     display: inline-grid;
@@ -173,9 +175,15 @@ const navLinks = [
     color: var(--foreground);
     transition: background-color var(--dur-fast) var(--ease-fluent);
   }
-  .topbar__icon:hover { background: var(--muted); }
-  .topbar__icon:active { opacity: 0.8; }
-  .topbar__menu { display: none; }
+  .topbar__icon:hover {
+    background: var(--muted);
+  }
+  .topbar__icon:active {
+    opacity: 0.8;
+  }
+  .topbar__menu {
+    display: none;
+  }
 
   .mobile-menu {
     display: none;
@@ -198,8 +206,13 @@ const navLinks = [
     text-decoration: none;
     transition: background-color var(--dur-fast) var(--ease-fluent);
   }
-  .mobile-menu__link:hover { background: var(--muted); }
-  .mobile-menu__link.is-active { background: var(--muted); font-weight: 600; }
+  .mobile-menu__link:hover {
+    background: var(--muted);
+  }
+  .mobile-menu__link.is-active {
+    background: var(--muted);
+    font-weight: 600;
+  }
   .mobile-menu__link.is-active::before {
     content: "";
     position: absolute;
@@ -213,16 +226,36 @@ const navLinks = [
   }
 
   @media (max-width: 760px) {
-    .topbar__nav { display: none; }
-    .topbar__menu { display: inline-grid; }
-    .mobile-menu:not([hidden]) { display: flex; }
-    .topbar__inner { padding: 0 8px 0 16px; }
-    .topbar__brand { gap: 6px !important; min-width: 0; }
-    .topbar__inner { gap: 4px; padding: 0 6px 0 10px; }
-    .topbar__icon { width: 34px; height: 34px; }
+    .topbar__nav {
+      display: none;
+    }
+    .topbar__menu {
+      display: inline-grid;
+    }
+    .mobile-menu:not([hidden]) {
+      display: flex;
+    }
+    .topbar__inner {
+      padding: 0 8px 0 16px;
+    }
+    .topbar__brand {
+      gap: 6px !important;
+      min-width: 0;
+    }
+    .topbar__inner {
+      gap: 4px;
+      padding: 0 6px 0 10px;
+    }
+    .topbar__icon {
+      width: 34px;
+      height: 34px;
+    }
   }
   @media (max-width: 380px) {
-    .topbar__inner { gap: 2px; padding: 0 4px 0 8px; }
+    .topbar__inner {
+      gap: 2px;
+      padding: 0 4px 0 8px;
+    }
   }
 </style>
 
