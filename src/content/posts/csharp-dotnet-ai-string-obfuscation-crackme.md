@@ -31,7 +31,7 @@ draft: false
 
 ![dnSpyCE 打开单文件](https://testr2china.neoorigin.cn/img/1797622635200_zowde2hj.png)
 
-进入后发现，此类非常蒙古，这应该就是 bad namings。
+进入后发现，此类非常蒙古。
 
 ![badname 混淆类](https://testr2china.neoorigin.cn/img/1797623261714_pnz2fodr.png)
 
