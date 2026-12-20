@@ -25,13 +25,13 @@ draft: false
 
 ![DIE 扫描 cm.exe](https://testr2china.neoorigin.cn/img/1797622360247_868dl2mn.png)
 
-我们发现这个文件是 CSharp，且进行了坏名字混淆，并且还有 PDB。
+我们发现这个文件是 CSharp，且进行了bad namings，并且还有 PDB。
 
 由于是单文件，我也懒得使用解包软件把 dll 解包出来，索性直接使用 [dnSpyCE](https://github.com/dnSpyCE/dnSpyCE/releases) 最新版的加持，可以直接打开单文件，自带框架/不带框架通杀。
 
 ![dnSpyCE 打开单文件](https://testr2china.neoorigin.cn/img/1797622635200_zowde2hj.png)
 
-进入后发现，此类非常蒙古，这应该就是 badname。
+进入后发现，此类非常蒙古，这应该就是 bad namings。
 
 ![badname 混淆类](https://testr2china.neoorigin.cn/img/1797623261714_pnz2fodr.png)
 
