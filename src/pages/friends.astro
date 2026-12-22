@@ -52,7 +52,7 @@ const friends: Friend[] = [
               rel="noopener noreferrer"
             >
               {friend.avatar ? (
-                <img src={friend.avatar} alt="" width="48" height="48" loading="lazy" />
+                <img src={friend.avatar} alt={friend.name} width="48" height="48" loading="lazy" />
               ) : (
                 <span class="friend-avatar" aria-hidden="true">
                   {friend.name.slice(0, 1)}
@@ -69,15 +69,45 @@ const friends: Friend[] = [
     </ul>
 
     <section class="friend-apply">
-      <h2>申请友链</h2>
-      <p>
-        请先在贵站加入此站友链
-        URL:Raven1337.CV
-Avatar:https://testr2china.neoorigin.cn/img/1797948495115_qcygzh7k.png
-Info:LoadLibraryA
-        欢迎交换友链。请准备好站点名称、链接、一句话介绍和头像地址，通过
-        <a href="/about/">关于页</a> 里的联系方式发给我，审核通过后会加到上面。
-      </p>
+      <div class="apply-header">
+        <h2>申请友链</h2>
+        <p class="apply-intro">
+          欢迎交换友链。请先在贵站加入本站友链，审核通过后会显示在上方。
+        </p>
+      </div>
+
+      <div class="site-info-card">
+        <div class="info-label">本站信息（供复制）：</div>
+        <dl class="info-list">
+          <div class="info-item">
+            <dt>Name</dt>
+            <dd>Raven1337.CV</dd>
+          </div>
+          <div class="info-item">
+            <dt>URL</dt>
+            <dd><a href="https://Raven1337.CV" target="_blank" rel="noopener noreferrer">https://Raven1337.CV</a></dd>
+          </div>
+          <div class="info-item">
+            <dt>Avatar</dt>
+            <dd class="avatar-link">
+              <a href="https://testr2china.neoorigin.cn/img/1797948495115_qcygzh7k.png" target="_blank" rel="noopener noreferrer">
+                https://testr2china.neoorigin.cn/img/1797948495115_qcygzh7k.png
+              </a>
+            </dd>
+          </div>
+          <div class="info-item">
+            <dt>Info</dt>
+            <dd>LoadLibraryA</dd>
+          </div>
+        </dl>
+      </div>
+
+      <div class="apply-footer">
+        <p>
+          请准备好站点名称、链接、一句话介绍和头像地址，通过
+          <a href="/about/">关于页</a> 里的联系方式发给我。
+        </p>
+      </div>
     </section>
   </Main>
 
@@ -155,21 +185,95 @@ Info:LoadLibraryA
     line-height: 1.4;
   }
 
-  .friend-apply h2 {
+  /* --- 优化后的友链申请区域样式 --- */
+  .friend-apply {
+    margin-top: 48px;
+    padding: 24px;
+    /* 使用 color-mix 确保在亮色/暗色模式下都有柔和的背景对比，且不依赖特定变量名 */
+    background: color-mix(in srgb, var(--foreground) 3%, var(--background));
+    border-radius: 16px;
+    border: 1px solid var(--outline-variant);
+  }
+
+  .apply-header h2 {
     margin: 0 0 8px;
     font-size: 20px;
     font-weight: 600;
+    color: var(--foreground);
   }
 
-  .friend-apply p {
+  .apply-intro {
+    margin: 0 0 20px;
+    color: var(--muted-foreground);
+    font-size: 14px;
+    line-height: 1.6;
+  }
+
+  .site-info-card {
+    background: var(--background);
+    border: 1px solid var(--outline-variant);
+    border-radius: 12px;
+    padding: 16px;
+    margin-bottom: 20px;
+  }
+
+  .info-label {
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--muted-foreground);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    margin-bottom: 12px;
+  }
+
+  .info-list {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 16px;
+    margin: 0;
+    padding: 0;
+  }
+
+  .info-item {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+
+  .info-item dt {
+    font-size: 12px;
+    color: var(--muted-foreground);
+  }
+
+  .info-item dd {
+    margin: 0;
+    font-size: 14px;
+    color: var(--foreground);
+    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+    word-break: break-all;
+  }
+
+  .info-item a {
+    color: var(--accent);
+    text-decoration: none;
+    transition: opacity 0.2s;
+  }
+
+  .info-item a:hover {
+    opacity: 0.8;
+    text-decoration: underline;
+  }
+
+  .apply-footer p {
     margin: 0;
     color: var(--muted-foreground);
     font-size: 14px;
     line-height: 1.7;
   }
 
-  .friend-apply a {
+  .apply-footer a {
     color: var(--accent);
     text-decoration: underline;
+    text-underline-offset: 2px;
   }
 </style>
