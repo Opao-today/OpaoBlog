@@ -1,8 +1,6 @@
 ---
 import { getRelativeLocaleUrl } from "astro:i18n";
-import Layout from "@/layouts/Layout.astro";
-import Header from "@/components/Header.astro";
-import Footer from "@/components/Footer.astro";
+import PortalShell from "@/components/PortalShell.astro";
 import IconGithub from "@/assets/icons/socials/github.svg";
 import IconMail from "@/assets/icons/socials/mail.svg";
 import config from "@/config";
@@ -23,8 +21,7 @@ const email = member?.email;
 
 ---
 
-<Layout>
-  <Header />
+<PortalShell>
   <main
     id="main-content"
     data-layout="index"
@@ -37,7 +34,7 @@ const email = member?.email;
         <img
           class="hero__badge"
           src="https://testr2china.neoorigin.cn/img/710445c47638f86cecc8f32b42dd21fc.jpg"
-          alt="站点图片"
+          alt="咪"
           width="160"
           height="160"
         />
@@ -48,6 +45,7 @@ const email = member?.email;
           他的主要兴趣爱好是 CSharp 混淆 / 反混淆 / 逆向（CrackMe），他非常喜欢福瑞文化，他是个
           Gay，他喜欢嘴臭并且破解一些狗屎。
         </p>
+        <p>他的团队有Opao.Today,CSGOHVHAOC,Anym0R2tEam</p>
         <p>他欢迎Furry来扩列，发送你的QQ号到下方邮箱，仅限Furry。</p>
       </div>
 
@@ -55,7 +53,10 @@ const email = member?.email;
         <button
           class="hero__showcase hero__showcase--left"
           type="button"
-          data-full="/images/crackme-dnspy.png"
+          data-lightbox
+          data-lightbox-group="hero"
+          data-lightbox-title="Crackme"
+          data-lightbox-src="/images/crackme-dnspy.png"
           aria-label="Crackme"
         >
           <img
@@ -70,7 +71,10 @@ const email = member?.email;
         <button
           class="hero__showcase hero__showcase--right"
           type="button"
-          data-full="/images/hvm-shield.png"
+          data-lightbox
+          data-lightbox-group="hero"
+          data-lightbox-title="SkidGuard HVM"
+          data-lightbox-src="/images/hvm-shield.png"
           aria-label="SkidGuard HVM"
         >
           <img
@@ -83,11 +87,6 @@ const email = member?.email;
           <span class="hero__showcase__caption">SkidGuard HVM</span>
         </button>
       </div>
-
-      <dialog class="hero__lightbox" aria-label="图片放大预览">
-        <button class="hero__lightbox__close" type="button" aria-label="关闭放大预览">×</button>
-        <img class="hero__lightbox__image" src="" alt="" />
-      </dialog>
 
       <div class="hero__socials">
         <a
@@ -147,15 +146,13 @@ const email = member?.email;
       </div>
     </section>
   </main>
-  <Footer />
-</Layout>
+</PortalShell>
 
 <style>
   .home {
     width: 100%;
-    max-width: var(--app-home);
     margin: 0 auto;
-    padding: 88px 24px 72px;
+    padding: 36px 0 56px;
   }
 
   .hero {
@@ -315,46 +312,6 @@ const email = member?.email;
     pointer-events: none;
   }
 
-  .hero__lightbox {
-    position: fixed;
-    inset: 0;
-    margin: auto;
-    width: fit-content;
-    height: fit-content;
-    max-width: 92vw;
-    max-height: 92vh;
-    padding: 0;
-    border: none;
-    border-radius: 0;
-    background: transparent;
-    box-shadow: none;
-    color: var(--foreground);
-    overflow: visible;
-  }
-  .hero__lightbox::backdrop {
-    background: rgb(0 0 0 / 0.82);
-  }
-  .hero__lightbox__close {
-    position: fixed;
-    top: 16px;
-    right: 20px;
-    padding: 0;
-    border: none;
-    appearance: none;
-    background: none;
-    color: #fff;
-    cursor: pointer;
-    font-size: 30px;
-    line-height: 1;
-    text-shadow: 0 1px 4px rgb(0 0 0 / 0.6);
-  }
-  .hero__lightbox__image {
-    display: block;
-    max-width: 92vw;
-    max-height: 92vh;
-    margin: 0 auto;
-    border-radius: 0;
-  }
   .hero__link {
     display: inline-flex;
     align-items: center;
@@ -404,14 +361,11 @@ const email = member?.email;
     .hero__showcase {
       transition: none;
     }
-    .hero__lightbox[open] {
-      animation: none;
-    }
   }
 
   @media (max-width: 760px) {
     .home {
-      padding: 56px 20px 56px;
+      padding: 28px 0 48px;
     }
     .hero {
       min-height: 340px;
@@ -460,24 +414,5 @@ const email = member?.email;
     if (indexLayout?.layout) {
       sessionStorage.setItem("backUrl", indexLayout.homePath ?? baseRoot);
     }
-
-    const lightbox = document.querySelector<HTMLDialogElement>(".hero__lightbox");
-    const lightboxImage = document.querySelector<HTMLImageElement>(".hero__lightbox__image");
-    const closeButton = document.querySelector<HTMLButtonElement>(".hero__lightbox__close");
-    if (!lightbox || !lightboxImage || !closeButton) return;
-
-    document.querySelectorAll<HTMLButtonElement>(".hero__showcase").forEach(card => {
-      card.addEventListener("click", () => {
-        lightboxImage.src = card.dataset.full ?? "";
-        lightboxImage.alt = card.querySelector("img")?.alt ?? "";
-        lightbox.showModal();
-        closeButton.focus();
-      });
-    });
-
-    closeButton.addEventListener("click", () => lightbox.close());
-    lightbox.addEventListener("click", event => {
-      if (event.target === lightbox) lightbox.close();
-    });
   });
 </script>

@@ -1,0 +1,538 @@
+---
+// Shared full-screen image viewer used by the home page, blog articles and works page.
+---
+
+<div class="image-viewer" id="image-viewer" hidden>
+  <div class="image-viewer__top">
+    <div class="image-viewer__label">
+      <span id="image-viewer-name"></span>
+      <span id="image-viewer-count"></span>
+    </div>
+
+    <div class="image-viewer__actions">
+      <div class="image-viewer__zoom">
+        <button id="image-viewer-zoom-out" type="button" aria-label="缩小">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="11" cy="11" r="7" />
+            <path d="m20 20-3.5-3.5" />
+            <path d="M8 11h6" />
+          </svg>
+        </button>
+        <button id="image-viewer-zoom-reset" type="button" aria-label="重置缩放">
+          <span id="image-viewer-zoom-value">100%</span>
+        </button>
+        <button id="image-viewer-zoom-in" type="button" aria-label="放大">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="11" cy="11" r="7" />
+            <path d="m20 20-3.5-3.5" />
+            <path d="M8 11h6M11 8v6" />
+          </svg>
+        </button>
+        <span class="image-viewer__sep" aria-hidden="true"></span>
+        <button id="image-viewer-fullscreen" type="button" aria-label="全屏">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M8 3H5a2 2 0 0 0-2 2v3" />
+            <path d="M16 3h3a2 2 0 0 1 2 2v3" />
+            <path d="M21 16v3a2 2 0 0 1-2 2h-3" />
+            <path d="M3 16v3a2 2 0 0 0 2 2h3" />
+          </svg>
+        </button>
+      </div>
+      <button id="image-viewer-close" class="image-viewer__close" type="button" aria-label="关闭">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M6 6l12 12M18 6 6 18" />
+        </svg>
+      </button>
+    </div>
+  </div>
+
+  <button id="image-viewer-prev" class="image-viewer__nav image-viewer__nav--prev" type="button" aria-label="上一张">
+    <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="m15 18-6-6 6-6" />
+    </svg>
+  </button>
+  <button id="image-viewer-next" class="image-viewer__nav image-viewer__nav--next" type="button" aria-label="下一张">
+    <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="m9 18 6-6-6-6" />
+    </svg>
+  </button>
+
+  <div class="image-viewer__stage" id="image-viewer-stage">
+    <img id="image-viewer-img" src="" alt="" draggable="false" />
+  </div>
+</div>
+
+<style>
+  :global(#article img:not(a img)) {
+    cursor: zoom-in;
+  }
+
+  .image-viewer {
+    position: fixed;
+    inset: 0;
+    z-index: 1000;
+    display: flex;
+    flex-direction: column;
+    background: rgb(12 12 12 / 0.94);
+    backdrop-filter: blur(16px) saturate(120%);
+    color: #fff;
+    animation: image-viewer-in 160ms var(--ease-fluent) both;
+  }
+
+  .image-viewer[hidden] {
+    display: none;
+  }
+
+  .image-viewer__top {
+    position: relative;
+    z-index: 2;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 14px 18px;
+  }
+
+  .image-viewer__label {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    max-width: min(60vw, 420px);
+    padding: 7px 14px;
+    border-radius: 999px;
+    background: rgb(255 255 255 / 0.1);
+    font-size: 13px;
+    font-weight: 500;
+    line-height: 1.3;
+  }
+
+  .image-viewer__label span:first-child {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  #image-viewer-count {
+    color: rgb(255 255 255 / 0.65);
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+
+  .image-viewer__actions {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .image-viewer__zoom {
+    display: inline-flex;
+    align-items: center;
+    gap: 2px;
+    padding: 3px;
+    border-radius: 999px;
+    background: rgb(255 255 255 / 0.1);
+  }
+
+  .image-viewer__zoom button,
+  .image-viewer__close,
+  .image-viewer__nav {
+    display: inline-grid;
+    place-items: center;
+    border: none;
+    appearance: none;
+    color: #fff;
+    background: transparent;
+    cursor: pointer;
+    transition: background-color 0.15s;
+  }
+
+  .image-viewer__zoom button {
+    min-width: 32px;
+    height: 30px;
+    padding: 0 8px;
+    border-radius: 999px;
+    font-size: 12.5px;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .image-viewer__zoom button:hover,
+  .image-viewer__close:hover,
+  .image-viewer__nav:hover {
+    background: rgb(255 255 255 / 0.16);
+  }
+
+  .image-viewer__sep {
+    width: 1px;
+    height: 16px;
+    margin: 0 3px;
+    background: rgb(255 255 255 / 0.2);
+  }
+
+  .image-viewer__close {
+    width: 38px;
+    height: 38px;
+    border-radius: 50%;
+    background: rgb(255 255 255 / 0.1);
+  }
+
+  .image-viewer__nav {
+    position: absolute;
+    top: 50%;
+    z-index: 2;
+    width: 42px;
+    height: 42px;
+    margin-top: -21px;
+    border-radius: 50%;
+    background: rgb(255 255 255 / 0.1);
+  }
+
+  .image-viewer__nav[hidden] {
+    display: none;
+  }
+
+  .image-viewer__nav--prev {
+    left: 18px;
+  }
+
+  .image-viewer__nav--next {
+    right: 18px;
+  }
+
+  .image-viewer__stage {
+    position: relative;
+    display: grid;
+    flex: 1;
+    place-items: center;
+    min-height: 0;
+    padding: 8px 72px 40px;
+    overflow: hidden;
+    touch-action: none;
+  }
+
+  #image-viewer-img {
+    max-width: 100%;
+    max-height: 100%;
+    border-radius: 8px;
+    box-shadow: 0 18px 60px rgb(0 0 0 / 0.55);
+    transform-origin: center center;
+    transition: transform 160ms var(--ease-fluent);
+    user-select: none;
+    -webkit-user-drag: none;
+  }
+
+  .image-viewer__stage.is-dragging #image-viewer-img {
+    transition: none;
+    cursor: grabbing;
+  }
+
+  .image-viewer__stage:not(.is-dragging) #image-viewer-img {
+    cursor: grab;
+  }
+
+  @keyframes image-viewer-in {
+    from {
+      opacity: 0;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .image-viewer,
+    #image-viewer-img {
+      animation: none;
+      transition: none;
+    }
+  }
+
+  @media (max-width: 600px) {
+    .image-viewer__stage {
+      padding: 8px 16px 32px;
+    }
+
+    .image-viewer__nav {
+      display: none;
+    }
+  }
+</style>
+
+<script>
+  type LightboxApi = {
+    open: (titles: string[], images: string[], start: number) => void;
+    close: () => void;
+  };
+
+  const win = window as typeof window & {
+    __imageLightbox?: LightboxApi | null;
+    __imageLightboxDelegation?: boolean;
+  };
+
+  function markArticleImages() {
+    document.querySelectorAll<HTMLImageElement>("#article img").forEach(img => {
+      if (img.closest("a")) return;
+      if (!img.hasAttribute("tabindex")) {
+        img.tabIndex = 0;
+        img.setAttribute("role", "button");
+        img.setAttribute("aria-haspopup", "dialog");
+        img.setAttribute(
+          "aria-label",
+          img.alt ? `放大查看：${img.alt}` : "放大查看图片"
+        );
+      }
+    });
+  }
+
+  function bindDelegation() {
+    if (win.__imageLightboxDelegation) return;
+    win.__imageLightboxDelegation = true;
+
+    document.addEventListener("click", event => {
+      const target = event.target as Element | null;
+      if (!target) return;
+
+      const trigger = target.closest<HTMLElement>("[data-lightbox]");
+      if (trigger) {
+        const group = trigger.dataset.lightboxGroup;
+        const items = group
+          ? Array.from(document.querySelectorAll<HTMLElement>("[data-lightbox]")).filter(
+              el => el.dataset.lightboxGroup === group
+            )
+          : [trigger];
+        const fallbackTitle =
+          trigger.dataset.lightboxTitle ||
+          document.querySelector("#main-content h1")?.textContent?.trim() ||
+          "";
+        const entries = items
+          .map(el => ({
+            el,
+            src: el.dataset.lightboxSrc || el.querySelector("img")?.getAttribute("src") || "",
+            title: el.dataset.lightboxItemTitle || el.dataset.lightboxTitle || fallbackTitle,
+          }))
+          .filter(entry => entry.src);
+        if (!entries.length) return;
+        const start = Math.max(0, entries.findIndex(entry => entry.el === trigger));
+        event.preventDefault();
+        win.__imageLightbox?.open(
+          entries.map(entry => entry.title),
+          entries.map(entry => entry.src),
+          start
+        );
+        return;
+      }
+
+      const img = target.closest<HTMLImageElement>("img");
+      if (!img || !img.closest("#article") || img.closest("a")) return;
+
+      const article = img.closest("#article");
+      if (!article) return;
+      const imgs = Array.from(article.querySelectorAll<HTMLImageElement>("img")).filter(
+        item => !item.closest("a")
+      );
+      const sources = imgs.map(item => item.currentSrc || item.src).filter(Boolean);
+      if (!sources.length) return;
+      const start = Math.max(0, imgs.indexOf(img));
+      const title =
+        document.querySelector("#main-content h1")?.textContent?.trim() ||
+        img.alt ||
+        "图片预览";
+      event.preventDefault();
+      win.__imageLightbox?.open(
+        sources.map(() => title),
+        sources,
+        start
+      );
+    });
+
+    document.addEventListener("keydown", event => {
+      if (event.key !== "Enter" && event.key !== " ") return;
+      const active = document.activeElement;
+      if (
+        active instanceof HTMLImageElement &&
+        active.closest("#article") &&
+        !active.closest("a")
+      ) {
+        event.preventDefault();
+        active.click();
+      }
+    });
+
+    document.addEventListener("astro:page-load", markArticleImages);
+    markArticleImages();
+
+    document.addEventListener("astro:before-swap", () => {
+      win.__imageLightbox?.close();
+    });
+  }
+
+  function initImageLightbox() {
+    bindDelegation();
+
+    const viewer = document.getElementById("image-viewer") as HTMLElement | null;
+    if (!viewer || viewer.dataset.bound) return;
+    viewer.dataset.bound = "1";
+
+    const image = document.getElementById("image-viewer-img") as HTMLImageElement;
+    const nameEl = document.getElementById("image-viewer-name") as HTMLElement;
+    const countEl = document.getElementById("image-viewer-count") as HTMLElement;
+    const zoomValue = document.getElementById("image-viewer-zoom-value") as HTMLElement;
+    const stage = document.getElementById("image-viewer-stage") as HTMLElement;
+    const prevBtn = document.getElementById("image-viewer-prev") as HTMLButtonElement;
+    const nextBtn = document.getElementById("image-viewer-next") as HTMLButtonElement;
+    const zoomOutBtn = document.getElementById("image-viewer-zoom-out") as HTMLButtonElement;
+    const zoomInBtn = document.getElementById("image-viewer-zoom-in") as HTMLButtonElement;
+    const zoomResetBtn = document.getElementById("image-viewer-zoom-reset") as HTMLButtonElement;
+    const fullscreenBtn = document.getElementById("image-viewer-fullscreen") as HTMLButtonElement;
+    const closeBtn = document.getElementById("image-viewer-close") as HTMLButtonElement;
+
+    let shots: string[] = [];
+    let titles: string[] = [];
+    let index = 0;
+    let scale = 1;
+    let tx = 0;
+    let ty = 0;
+    let dragging = false;
+    let moved = false;
+    let downOnStage = false;
+    let startX = 0;
+    let startY = 0;
+    let baseX = 0;
+    let baseY = 0;
+
+    const apply = () => {
+      image.style.transform = `translate(${tx}px, ${ty}px) scale(${scale})`;
+      zoomValue.textContent = `${Math.round(scale * 100)}%`;
+    };
+
+    const resetView = () => {
+      scale = 1;
+      tx = 0;
+      ty = 0;
+      apply();
+    };
+
+    const show = (next: number) => {
+      if (!shots.length) return;
+      index = (next + shots.length) % shots.length;
+      image.src = shots[index];
+      nameEl.textContent = titles[index] ?? "";
+      countEl.textContent = `${index + 1} / ${shots.length}`;
+      const multiple = shots.length > 1;
+      prevBtn.hidden = !multiple;
+      nextBtn.hidden = !multiple;
+      resetView();
+    };
+
+    const zoomBy = (factor: number) => {
+      scale = Math.min(6, Math.max(0.25, scale * factor));
+      if (scale <= 1) {
+        tx = 0;
+        ty = 0;
+      }
+      apply();
+    };
+
+    const close = () => {
+      if (viewer.hidden) return;
+      if (document.fullscreenElement) void document.exitFullscreen?.();
+      viewer.hidden = true;
+      document.body.style.overflow = "";
+    };
+
+    const open = (list: string[], images: string[], start: number) => {
+      if (!images.length) return;
+      titles = list;
+      shots = images;
+      viewer.hidden = false;
+      document.body.style.overflow = "hidden";
+      show(start);
+      closeBtn.focus();
+    };
+
+    prevBtn.addEventListener("click", () => show(index - 1));
+    nextBtn.addEventListener("click", () => show(index + 1));
+    closeBtn.addEventListener("click", close);
+    zoomInBtn.addEventListener("click", () => zoomBy(1.25));
+    zoomOutBtn.addEventListener("click", () => zoomBy(0.8));
+    zoomResetBtn.addEventListener("click", resetView);
+
+    fullscreenBtn.addEventListener("click", () => {
+      if (document.fullscreenElement) void document.exitFullscreen?.();
+      else void viewer.requestFullscreen?.();
+    });
+
+    stage.addEventListener(
+      "wheel",
+      event => {
+        if (viewer.hidden) return;
+        event.preventDefault();
+        zoomBy(event.deltaY < 0 ? 1.12 : 0.89);
+      },
+      { passive: false }
+    );
+
+    stage.addEventListener("dblclick", event => {
+      if ((event.target as Element | null) !== image) return;
+      if (scale === 1) zoomBy(2);
+      else resetView();
+    });
+
+    stage.addEventListener("pointerdown", event => {
+      if (event.button !== 0) return;
+      dragging = true;
+      moved = false;
+      downOnStage = event.target === stage;
+      startX = event.clientX;
+      startY = event.clientY;
+      baseX = tx;
+      baseY = ty;
+      stage.classList.add("is-dragging");
+      stage.setPointerCapture?.(event.pointerId);
+    });
+
+    stage.addEventListener("pointermove", event => {
+      if (!dragging) return;
+      const dx = event.clientX - startX;
+      const dy = event.clientY - startY;
+      if (Math.abs(dx) + Math.abs(dy) > 3) moved = true;
+      tx = baseX + dx;
+      ty = baseY + dy;
+      apply();
+    });
+
+    const endDrag = (event: PointerEvent) => {
+      if (!dragging) return;
+      dragging = false;
+      stage.classList.remove("is-dragging");
+      stage.releasePointerCapture?.(event.pointerId);
+      if (!moved && downOnStage) close();
+    };
+    stage.addEventListener("pointerup", endDrag);
+    stage.addEventListener("pointercancel", endDrag);
+
+    document.addEventListener("keydown", event => {
+      if (viewer.hidden) return;
+      if (event.key === "Escape") {
+        event.preventDefault();
+        close();
+      } else if (event.key === "ArrowLeft" && shots.length > 1) {
+        event.preventDefault();
+        show(index - 1);
+      } else if (event.key === "ArrowRight" && shots.length > 1) {
+        event.preventDefault();
+        show(index + 1);
+      } else if (event.key === "+" || event.key === "=") {
+        event.preventDefault();
+        zoomBy(1.25);
+      } else if (event.key === "-") {
+        event.preventDefault();
+        zoomBy(0.8);
+      } else if (event.key === "0") {
+        event.preventDefault();
+        resetView();
+      }
+    });
+
+    win.__imageLightbox = { open, close };
+  }
+
+  document.addEventListener("astro:page-load", initImageLightbox);
+  initImageLightbox();
+</script>

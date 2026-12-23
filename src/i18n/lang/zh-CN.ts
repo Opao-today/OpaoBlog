@@ -68,6 +68,8 @@ export default {
   notFound: {
     title: "404 页面不存在",
     message: "页面不存在",
+    description: "我们并没有找到这个蒙古的页面。",
     goHome: "返回首页",
+    imageAlt: "咪",
   },
 } satisfies UIStrings;

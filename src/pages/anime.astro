@@ -1,0 +1,294 @@
+---
+import PortalShell from "@/components/PortalShell.astro";
+import Main from "@/components/Main.astro";
+import config from "@/config";
+
+type Anime = {
+  name: string;
+  category?: string;
+  cover: string;
+  desc: string;
+  url: string;
+};
+
+const animeList: Anime[] = [
+  {
+    name: "终结的炽天使",
+    category: "Bilibili",
+    cover: "https://i0.hdslb.com/bfs/bangumi/image/1540c4050bd0f9ba48f59d9c1056acf1d6e26492.jpg@450w_600h.webp",
+    desc: "本作以“人类世界最后的故事”之旗号，描绘了某一天因未知病毒的肆虐，人类面临着灭亡的窘境。此时，只有13岁以下的孩子们不会被病毒所感染，而这些孩子被从地下都市出现的吸血鬼所囚禁，并作为血液的供方用于饲养家畜。两位主人公——百夜优一郎和百夜米迦尔试图逃离，结果只有前者逃脱，后者则因濒死之际喝下了吸血鬼的血而成为了吸血鬼。为了替米迦尔报仇，对吸血鬼抱着满腔憎恶的优一郎决定加入帝鬼军，开始了与吸血鬼的战争……",
+    url: "https://www.bilibili.com/bangumi/media/md1555",
+  },
+  {
+    name: "金牌得主",
+    category: "Bilibili",
+    cover: "https://i0.hdslb.com/bfs/bangumi/image/d2c1d3d379d385b2c6abcffd48a55a93deb6889d.png@450w_600h.webp",
+    desc: "在滑冰之路上受挫的青年·明浦路司，与憧憬花样滑冰的少女·结束祈相遇。司被祈对滑冰的执着打动，主动担任了她的教练。天赋不断绽放的祈，作为指导者不断成长的司。二人结成搭档，目标是成为光荣的“金牌得主”！",
+    url: "https://www.bilibili.com/bangumi/media/md24006597",
+  },
+  {
+    name: "迷宫饭",
+    category: "Bilibili",
+    cover: "https://i0.hdslb.com/bfs/bangumi/image/8cf02211c3fefa4eccc7307ca4fab404707d0cf7.png@450w_600h.webp",
+    desc: "迷宫饭。是“吃”，还是“被吃”，这是一个问题。在迷宫深处，莱欧斯眼看着炎龙吃掉了妹妹，自己在将死之际回到了地面。尽管他想要马上再次挑战迷宫，但是钱和粮食都被留在了最深处。面对妹妹可能会被消化掉的危机，莱欧斯下定了决心。“食物就在迷宫中自给自足吧！”史莱姆，蛇尾鸡，宝箱怪，还有炎龙！吃着来袭的魔物们，打通迷宫吧，冒险者！",
+    url: "https://www.bilibili.com/bangumi/media/md21174614",
+  },
+  {
+    name: "Charlotte",
+    category: "Bilibili",
+    cover: "https://i0.hdslb.com/bfs/bangumi/9c3e77244687a81e4b75e88ec22eeb8dbaa26380.jpg@450w_600h.webp",
+    desc: "思春期的少年少女中极少部分人会发作的特殊能力。驱使着无人知晓的能力，过着顺风顺水学园生活的乙坂有宇。突然出现在这样的他的面前的少女，友利奈绪。从与她相遇的那一天起，被揭露出特殊能力者的宿命。这是由麻枝准所描绘的，特殊能力者们奔跑着的青春物语——。",
+    url: "https://www.bilibili.com/bangumi/media/md2572",
+  },
+  {
+    name: "某科学的超电磁炮",
+    category: "Bilibili",
+    cover: "https://i0.hdslb.com/bfs/bangumi/image/aad797f1f0212aba5578a1ed1c992ef1b9ff7c4b.jpg@450w_600h.webp",
+    desc: "故事发生在面积占据东京都的三分之一，居住着230万名人口且其中八成人口是学生的巨大都市“学园都市”。学园都市的所有学生均会接受超能力开发，借由药物、催眠术与通电刺激等方式取得超能力。能力者以范围和威力分为LV0至LV5。主角御坂美琴是学园都市中仅七位LV5（超能力者）的其中一人，排行第三。她是拥有操纵电击能力的“电击使”，站在电击能力的顶峰，因而被称为“超电磁炮”。本作不但通过美琴的视角来描绘学园都市的平常而不平凡的日常生活，也叙述了学园都市秘密进行非人道性质的实验，从而使大家对于本作及本篇《魔法禁书目录》的背景（世界观）的认识也慢慢变得清楚。",
+    url: "https://www.bilibili.com/bangumi/media/md425",
+  },
+  {
+    name: "鬼灭之刃",
+    category: "Bilibili",
+    cover: "https://i0.hdslb.com/bfs/bangumi/image/4179b4398bad6f92e876e352cae21be7b8ceb8bf.png@450w_600h.webp",
+    desc: "大正时期，日本。心地善良的卖炭少年·炭治郎，有一天他的家人被鬼杀死了。而唯一幸存下来的妹妹——祢豆子变成了鬼。被绝望的现实打垮的炭治郎，为了寻找让妹妹变回人类的方法，决心朝着“鬼杀队”的道路前进。人与鬼交织的悲哀的兄妹的故事，现在开始！",
+    url: "https://www.bilibili.com/bangumi/media/md22718131",
+  },
+  {
+    name: "间谍过家家",
+    category: "Bilibili",
+    cover: "https://i0.hdslb.com/bfs/bangumi/image/f50a08cc1562f2c1e933b656c00db3fcafd110e9.png@450w_600h.webp",
+    desc: "每个人都有不可告人的一面。这是一个世界各国均暗地里进行激烈情报战的时代。奥斯塔尼亚（Ostania）与维斯达利斯（Westalis）的冷战状态已经持续数十年。<黄昏>是维斯达利斯情报局奥斯塔尼亚对策科<WISE>的一名优秀间谍。为调查威胁两国和平的人物——奥斯塔尼亚国家统一党总裁多诺万·德斯蒙，上级给予了他一个绝密任务。任务名为：<枭（Strix）>行动。内容是“一周之内组建家庭，潜入德斯蒙儿子就读的名门学校的联谊会”。于是<黄昏>扮演成精神科医生劳埃德·福杰，开始组建家庭。然而，他找来的女儿阿尼亚是个能读心的超能力者，妻子约尔是个杀手！三人利害关系一致，便互相隐瞒身份，开始了共同生活。世界的和平，就掌握在这意外不断的临时一家人手中。",
+    url: "https://www.bilibili.com/bangumi/media/md28237119",
+  },
+  {
+    name: "冰菓",
+    category: "Bilibili",
+    cover: "https://i0.hdslb.com/bfs/bangumi/image/f623059d4e370a5b09a7c27b5a035895b40d18f8.png@450w_600h.webp",
+    desc: "在众多将要展开「玫瑰色」生活的高中生之中，本作的男主角折木奉太郎却是一个「灰色」的节能主义者。凡是没必要的事就不做，因为不想后悔，被人说是疏离、厌世也无所谓，因为这就是他的作风。这样的折木奉太郎，却因为姐姐的命令而进入了濒临废社的「古籍研究社」。研究社虽然好不容易招到了四名新社员，但却又卷入了四十五年前社长突然肄业的谜团之中。社长当年留下的名为「冰菓」的社刊，内里究竟隐藏了什么神秘的讯息呢……",
+    url: "https://www.bilibili.com/bangumi/media/md3398",
+  },
+];
+---
+
+<PortalShell
+  title={`番剧推荐 | ${config.site.title}`}
+  description={`${config.site.title} 的番剧推荐`}
+>
+  <Main pageTitle="番剧推荐" pageDesc="看过和正在看的番">
+    <div class="anime-list">
+      {
+        animeList.map(anime => (
+          <article class="anime-entry">
+            <div class="anime-head">
+              <div class="anime-identity">
+                <a
+                  class="anime-cover"
+                  href={anime.url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label={`打开 ${anime.name}`}
+                >
+                  <img
+                    src={anime.cover}
+                    alt={`${anime.name} 封面`}
+                    loading="lazy"
+                    referrerpolicy="no-referrer"
+                  />
+                </a>
+                <div class="anime-headings">
+                  <h2 class="anime-name">{anime.name}</h2>
+                  {anime.category && <p class="anime-category">{anime.category}</p>}
+                </div>
+              </div>
+
+              <a
+                class="anime-open"
+                href={anime.url}
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                <svg
+                  aria-hidden="true"
+                  viewBox="0 0 24 24"
+                  width="16"
+                  height="16"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="1.9"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                >
+                  <path d="M14 4h6v6" />
+                  <path d="M20 4 10 14" />
+                  <path d="M18 13v5a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h5" />
+                </svg>
+                打开
+              </a>
+            </div>
+
+            <p class="anime-desc">{anime.desc}</p>
+          </article>
+        ))
+      }
+    </div>
+  </Main>
+</PortalShell>
+
+<style>
+  .anime-list {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .anime-entry {
+    padding: 28px 0 32px;
+    border-bottom: 1px solid var(--outline-variant);
+  }
+
+  .anime-entry:first-child {
+    padding-top: 8px;
+  }
+
+  .anime-entry:last-child {
+    padding-bottom: 0;
+    border-bottom: none;
+  }
+
+  .anime-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+  }
+
+  .anime-identity {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    min-width: 0;
+  }
+
+  .anime-cover {
+    display: block;
+    flex: none;
+    width: 60px;
+    overflow: hidden;
+    border: 1px solid var(--outline-variant);
+    border-radius: 12px;
+    background: var(--secondary-container);
+    transition: border-color 0.15s;
+  }
+
+  .anime-cover:hover {
+    border-color: var(--accent);
+  }
+
+  .anime-cover img {
+    display: block;
+    width: 100%;
+    aspect-ratio: 3 / 4;
+    object-fit: cover;
+    transition: transform 0.35s var(--ease-fluent);
+  }
+
+  .anime-cover:hover img {
+    transform: scale(1.04);
+  }
+
+  .anime-headings {
+    min-width: 0;
+  }
+
+  .anime-name {
+    margin: 0;
+    color: var(--foreground);
+    font-size: 20px;
+    font-weight: 650;
+    line-height: 1.3;
+    letter-spacing: -0.01em;
+    transition: color 0.15s;
+  }
+
+  .anime-entry:hover .anime-name {
+    color: var(--accent);
+  }
+
+  .anime-category {
+    margin: 2px 0 0;
+    color: var(--muted-foreground);
+    font-size: 13px;
+    line-height: 1.4;
+  }
+
+  .anime-open {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    flex: none;
+    height: 36px;
+    padding: 0 16px;
+    border: 1px solid var(--outline-variant);
+    border-radius: 5px;
+    background: transparent;
+    color: var(--accent);
+    font-size: 14px;
+    font-weight: 500;
+    line-height: 1;
+    text-decoration: none;
+    transition:
+      border-color 0.15s,
+      background-color 0.15s,
+      color 0.15s;
+  }
+
+  .anime-open:hover {
+    border-color: var(--accent);
+    background: color-mix(in srgb, var(--accent) 10%, transparent);
+  }
+
+  :global([data-theme="dark"]) .anime-open {
+    border-color: rgb(81 110 134);
+    color: rgb(144 202 249);
+  }
+
+  :global([data-theme="dark"]) .anime-open:hover {
+    border-color: rgb(144 202 249);
+    background: rgb(144 202 249 / 0.08);
+  }
+
+  .anime-desc {
+    margin: 16px 0 0;
+    color: var(--foreground);
+    opacity: 0.88;
+    font-size: 14px;
+    line-height: 1.75;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .anime-cover img {
+      transition: none;
+    }
+  }
+
+  @media (max-width: 600px) {
+    .anime-entry {
+      padding: 22px 0 26px;
+    }
+
+    .anime-cover {
+      width: 52px;
+    }
+
+    .anime-name {
+      font-size: 18px;
+    }
+
+    .anime-open {
+      height: 32px;
+      padding: 0 12px;
+      font-size: 13px;
+    }
+  }
+</style>

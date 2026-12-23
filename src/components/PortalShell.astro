@@ -1,0 +1,312 @@
+---
+import type { HTMLAttributes } from "astro/types";
+import { getRelativeLocaleUrl } from "astro:i18n";
+import Layout from "@/layouts/Layout.astro";
+import Header from "@/components/Header.astro";
+import Footer from "@/components/Footer.astro";
+import { stripBase, stripLocale } from "@/utils/withBase";
+import config from "@/config";
+
+type Props = {
+  title?: string;
+  description?: string;
+  ogImage?: string;
+  canonicalURL?: string;
+  footerNoMarginTop?: boolean;
+  /** 门户侧栏不含任何博客组件，博客侧栏单独一套 */
+  variant?: "portal" | "blog";
+} & HTMLAttributes<"div">;
+
+const {
+  title,
+  description,
+  ogImage,
+  canonicalURL,
+  footerNoMarginTop = false,
+  variant = "portal",
+  class: className,
+  ...attrs
+} = Astro.props;
+
+const locale = Astro.currentLocale ?? config.site.lang;
+const relativePath = stripBase(Astro.url.pathname);
+const cleanPath = stripLocale(relativePath.replace(/\/+$/, "") || "/", locale);
+const currentPath = cleanPath.length > 1 ? cleanPath.replace(/\/+$/, "") : "/";
+
+const portalItems = [
+  { key: "home", href: getRelativeLocaleUrl(locale, ""), label: "首页" },
+  { key: "works", href: getRelativeLocaleUrl(locale, "works"), label: "作品" },
+  { key: "anime", href: getRelativeLocaleUrl(locale, "anime"), label: "番剧" },
+  { key: "friends", href: getRelativeLocaleUrl(locale, "friends"), label: "友链" },
+  { key: "about", href: getRelativeLocaleUrl(locale, "about"), label: "关于" },
+];
+
+const blogItems = [
+  { key: "blog", href: getRelativeLocaleUrl(locale, "blog"), label: "博客" },
+  { key: "archives", href: getRelativeLocaleUrl(locale, "archives"), label: "归档" },
+];
+
+const blogTools = [
+  ...(config.features.search !== false
+    ? [{ key: "search", href: getRelativeLocaleUrl(locale, "search"), label: "搜索", external: false }]
+    : []),
+  {
+    key: "rss",
+    href: `${import.meta.env.BASE_URL.replace(/\/?$/, "/")}rss.xml`,
+    label: "RSS",
+    external: true,
+  },
+];
+
+const navItems = variant === "blog" ? blogItems : portalItems;
+
+const norm = (p: string) => (p.length > 1 ? p.replace(/\/$/, "") : p);
+const isActive = (href: string) => {
+  const target = norm(href);
+  if (target === "/") return currentPath === "/";
+  return currentPath === target || currentPath.startsWith(`${target}/`);
+};
+---
+
+<Layout
+  title={title}
+  description={description}
+  ogImage={ogImage}
+  canonicalURL={canonicalURL}
+>
+  <Header />
+
+  <div class:list={["portal-shell", className]} {...attrs}>
+    <aside class="portal-shell__side">
+      <nav class="portal-nav" aria-label="侧边导航">
+        {
+          navItems.map(item => (
+            <a
+              class:list={["portal-nav__item", { "is-active": isActive(item.href) }]}
+              href={item.href}
+              aria-current={isActive(item.href) ? "page" : undefined}
+            >
+              <span class="portal-nav__icon" aria-hidden="true">
+                {item.key === "home" && (
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M3 10.5 12 3l9 7.5" />
+                    <path d="M5 9.5V21h5v-6h4v6h5V9.5" />
+                  </svg>
+                )}
+                {item.key === "blog" && (
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z" />
+                    <path d="M14 3v5h5" />
+                    <path d="M9 13h6M9 17h4" />
+                  </svg>
+                )}
+                {item.key === "works" && (
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                    <rect x="3" y="7" width="18" height="13" rx="2" />
+                    <path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2" />
+                    <path d="M3 13h18" />
+                  </svg>
+                )}
+                {item.key === "anime" && (
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                    <rect x="3" y="6" width="18" height="13" rx="2" />
+                    <path d="m8 3 4 3 4-3" />
+                    <path d="m10 11 4 2-4 2z" />
+                  </svg>
+                )}
+                {item.key === "friends" && (
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M10 13a5 5 0 0 0 7.07.07l2-2a5 5 0 0 0-7.07-7.07l-1.15 1.15" />
+                    <path d="M14 11a5 5 0 0 0-7.07-.07l-2 2a5 5 0 0 0 7.07 7.07l1.15-1.15" />
+                  </svg>
+                )}
+                {item.key === "archives" && (
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                    <rect x="3" y="4" width="18" height="4" rx="1.5" />
+                    <path d="M5 8v10a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8" />
+                    <path d="M10 12h4" />
+                  </svg>
+                )}
+                {item.key === "about" && (
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                    <circle cx="12" cy="12" r="9" />
+                    <path d="M12 11v5" />
+                    <path d="M12 7.5h.01" />
+                  </svg>
+                )}
+              </span>
+              <span class="portal-nav__label">{item.label}</span>
+            </a>
+          ))
+        }
+        {
+          variant === "blog" && (
+            <>
+              {blogTools.map(tool => (
+                <>
+                  {tool.key === "rss" && (
+                    <span class="portal-nav__divider" aria-hidden="true" />
+                  )}
+                  <a
+                    class:list={["portal-nav__item portal-nav__tool", { "is-active": tool.key === "search" && isActive(tool.href) }]}
+                    href={tool.href}
+                    target={tool.external ? "_blank" : undefined}
+                    rel={tool.external ? "noopener noreferrer" : undefined}
+                    aria-label={tool.label}
+                  >
+                    <span class="portal-nav__icon" aria-hidden="true">
+                      {tool.key === "search" && (
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                          <circle cx="11" cy="11" r="7" />
+                          <path d="m20 20-3.5-3.5" />
+                        </svg>
+                      )}
+                      {tool.key === "rss" && (
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                          <path d="M4 11a9 9 0 0 1 9 9" />
+                          <path d="M4 4a16 16 0 0 1 16 16" />
+                          <circle cx="5" cy="19" r="1" />
+                        </svg>
+                      )}
+                    </span>
+                    <span class="portal-nav__label">{tool.label}</span>
+                  </a>
+                </>
+              ))}
+            </>
+          )
+        }
+      </nav>
+    </aside>
+
+    <div class="portal-shell__content">
+      <slot />
+    </div>
+  </div>
+
+  <Footer noMarginTop={footerNoMarginTop} />
+</Layout>
+
+<style>
+  .portal-shell {
+    width: 100%;
+    max-width: calc(var(--app-content) + 140px);
+    margin: 0 auto;
+    padding: 0 16px;
+    flex: 1;
+  }
+
+  .portal-shell__side {
+    position: fixed;
+    top: calc(var(--app-header-h) + 28px);
+    left: 16px;
+    width: 80px;
+    z-index: 20;
+  }
+
+  .portal-nav {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 2px;
+  }
+
+  .portal-nav__item {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+    width: 100%;
+    padding: 5px 0 7px;
+    border-radius: 12px;
+    color: var(--muted-foreground);
+    font-size: 11.5px;
+    font-weight: 500;
+    line-height: 1.2;
+    text-decoration: none;
+    transition:
+      color var(--dur-fast) var(--ease-fluent),
+      background-color var(--dur-fast) var(--ease-fluent);
+  }
+
+  .portal-nav__item:hover {
+    color: var(--foreground);
+  }
+
+  .portal-nav__icon {
+    display: grid;
+    place-items: center;
+    width: 42px;
+    height: 27px;
+    border-radius: 9px;
+    transition:
+      background-color var(--dur-fast) var(--ease-fluent),
+      color var(--dur-fast) var(--ease-fluent);
+  }
+
+  .portal-nav__icon svg {
+    width: 18px;
+    height: 18px;
+  }
+
+  .portal-nav__item:hover .portal-nav__icon {
+    background: var(--muted);
+  }
+
+  .portal-nav__item.is-active {
+    color: var(--foreground);
+    font-weight: 600;
+  }
+
+  .portal-nav__item.is-active .portal-nav__icon {
+    background: color-mix(in srgb, var(--accent) 16%, transparent);
+    color: var(--accent);
+  }
+
+  .portal-nav__divider {
+    width: 24px;
+    height: 1px;
+    margin: 5px 0;
+    background: var(--outline-variant);
+    flex: none;
+  }
+
+  .portal-shell__content {
+    min-width: 0;
+    padding-left: 96px;
+  }
+
+  @media (max-width: 760px) {
+    .portal-shell__content {
+      padding-left: 0;
+    }
+
+    .portal-shell__side {
+      position: static;
+      width: auto;
+      padding-top: 12px;
+    }
+
+    .portal-nav {
+      flex-direction: row;
+      justify-content: space-around;
+      gap: 2px;
+      padding: 4px;
+      border: 1px solid var(--outline-variant);
+      border-radius: 16px;
+      background: var(--card);
+      backdrop-filter: blur(20px) saturate(125%);
+    }
+
+    .portal-nav__item {
+      flex: 1;
+      padding: 6px 0;
+    }
+
+    .portal-nav__divider {
+      width: 1px;
+      height: 28px;
+      margin: 0 6px;
+    }
+  }
+</style>

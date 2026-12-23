@@ -1,25 +1,19 @@
 ---
 import { getRelativeLocaleUrl } from "astro:i18n";
-import { getCollection } from "astro:content";
 import IconMenuDeep from "@/assets/icons/IconMenuDeep.svg";
 import IconX from "@/assets/icons/IconX.svg";
 import { stripBase, stripLocale } from "@/utils/withBase";
-import { postFilter } from "@/utils/postFilter";
 import { useTranslations } from "@/i18n";
 import config from "@/config";
 import ThemeToggle from "@/components/ThemeToggle";
 import NavTabs from "@/components/NavTabs";
-import GlassIconLink from "@/components/GlassIconLink";
 
 const { features } = config;
 
 const locale = Astro.currentLocale ?? config.site.lang;
 const t = useTranslations(locale);
 
-// Show article-related entries only when there are published posts
-const hasPosts = (await getCollection("posts", postFilter)).length > 0;
-
-// Strip the base prefix so isActive comparisons work regardless of deploy subdirectory.
+// Strip the base prefix so section comparisons work regardless of deploy subdirectory.
 const relativePath = stripBase(Astro.url.pathname);
 const pathWithoutTrailingSlash =
   relativePath.endsWith("/") && relativePath !== "/"
@@ -28,29 +22,21 @@ const pathWithoutTrailingSlash =
 
 const currentPath = stripLocale(pathWithoutTrailingSlash, locale);
 
-const isActive = (path: string) => {
-  const currentPathArray = currentPath.split("/").filter(p => p.trim());
-  const pathArray = path.split("/").filter(p => p.trim());
-  return currentPath === path || currentPathArray[0] === pathArray[0];
-};
-
-const rssHref = `${import.meta.env.BASE_URL.replace(/\/?$/, "/")}rss.xml`;
+const blogRoutes = ["/blog", "/posts", "/archives", "/search", "/tags"];
+const inBlogSection = blogRoutes.some(
+  route => currentPath === route || currentPath.startsWith(`${route}/`)
+);
 
 const navLinks = [
   {
     href: getRelativeLocaleUrl(locale, ""),
-    label: t.nav.home,
-    active: isActive("/"),
+    label: "门户",
+    active: !inBlogSection,
   },
   {
     href: getRelativeLocaleUrl(locale, "blog"),
     label: "博客",
-    active: isActive("/blog"),
-  },
-  {
-    href: getRelativeLocaleUrl(locale, "friends"),
-    label: "友链",
-    active: isActive("/friends"),
+    active: inBlogSection,
   },
 ];
 ---
@@ -65,11 +51,7 @@ const navLinks = [
 
 <header class="topbar">
   <div class="topbar__inner">
-    <div class="topbar__brand">
-      {hasPosts && (
-        <GlassIconLink client:idle href={rssHref} label="RSS" icon="rss" />
-      )}
-    </div>
+    <div class="topbar__brand"></div>
 
     <nav class="topbar__nav" aria-label={t.nav.home}>
       <NavTabs
@@ -79,17 +61,6 @@ const navLinks = [
         label={t.nav.home}
       />
     </nav>
-
-    {
-      features.search !== false && hasPosts && (
-        <GlassIconLink
-          client:idle
-          href={getRelativeLocaleUrl(locale, "search")}
-          label={t.nav.search}
-          icon="search"
-        />
-      )
-    }
 
     {
       features.lightAndDarkMode && (

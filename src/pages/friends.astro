@@ -1,8 +1,6 @@
 ---
-import Layout from "@/layouts/Layout.astro";
-import Header from "@/components/Header.astro";
+import PortalShell from "@/components/PortalShell.astro";
 import Main from "@/components/Main.astro";
-import Footer from "@/components/Footer.astro";
 import config from "@/config";
 
 type Friend = {
@@ -31,15 +29,19 @@ const friends: Friend[] = [
     desc: "Always happy.",
     avatar: "https://q1.qlogo.cn/g?b=qq&nk=3054086606&s=100",
   },
+  {
+    name: "qwwqw",
+    url: "https://www.qwwqw.top/",
+    desc: "",
+    avatar: "https://www.qwwqw.top/usr/themes/Matecho/assets/img/avatar-192.webp",
+  },
 ];
 ---
 
-<Layout
+<PortalShell
   title={`友链 | ${config.site.title}`}
   description={`${config.site.title} 的友情链接`}
 >
-  <Header />
-
   <Main pageTitle="友链" pageDesc="一路同行的朋友们">
     <ul class="friend-grid">
       {
@@ -110,9 +112,7 @@ const friends: Friend[] = [
       </div>
     </section>
   </Main>
-
-  <Footer />
-</Layout>
+</PortalShell>
 
 <style>
   .friend-grid {

@@ -68,6 +68,8 @@ export default {
   notFound: {
     title: "404 Not Found",
     message: "Page Not Found",
+    description: "This address may have moved, or never existed at all.",
     goHome: "Go back home",
+    imageAlt: "A cat looking utterly baffled",
   },
 } satisfies UIStrings;

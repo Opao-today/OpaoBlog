@@ -10,6 +10,9 @@ const OPTICS = (OPTION_UNITS * 1.35) / 120
 /** The lens swells while it travels: width +12 %, height +35 %. */
 const TRAVEL_W = 0.12
 const TRAVEL_H = 0.35
+/** At rest the lens keeps a frosted glass look instead of collapsing into a flat CSS pill. */
+const REST_FROST = 0.4
+const REST_STRENGTH = 0.9
 /** A press on another option is held this long (ms) before glass appears under it; a quicker click sends the lens travelling. */
 const HOLD = 100
 /** The click that chooses comes right after the press is let go: this long (ms) without one, and the glass that appeared goes out. */
@@ -312,14 +315,14 @@ export function GlassLens({ value, orientation, disabled = false }: GlassLensPro
         return moving
       },
       lens: () => {
-        if (!active || !target) return null
+        if (!target) return null
         // Glass that appears apart from the selection grows out of the press, whole and already
         // clear: the open lens, scaled about its centre.
         const s = clamp(bud.x, 0, 1.15)
         if (s < 0.02) return null
         const p = clamp(press.x, -0.12, 1.15)
         const pc = clamp(press.x)
-        const frost = 1 - pc
+        const frost = lerp(REST_FROST, 0, pc)
         const padX = 16
         // Room for the larger of the lens and its target: it may travel between sizes.
         const tall = Math.max(target.h, mh.x)
@@ -354,7 +357,7 @@ export function GlassLens({ value, orientation, disabled = false }: GlassLensPro
           shadow: 0.12 * lerp(0.55, 1, pc),
           shadowSoftness: 34 * OPTICS * lerp(0.6, 1, pc),
           shadowOffset: 22 * OPTICS * lerp(0.5, 1, pc),
-          strength: pc,
+          strength: lerp(REST_STRENGTH, 1, pc),
           color,
           surface,
           edgeClear: 0,
@@ -367,7 +370,7 @@ export function GlassLens({ value, orientation, disabled = false }: GlassLensPro
                 engine.wake()
               })
             },
-            refract: lerp(6, 37, pc) * OPTICS * lerp(0.06, 1, pc),
+            refract: lerp(22, 37, pc) * OPTICS * lerp(0.72, 1, pc),
             magnify: 0.12 * pc,
             dispersion: 0.12 * pc,
             blurCenter: lerp(0.35, 4, frost),
@@ -454,6 +457,9 @@ export function GlassLens({ value, orientation, disabled = false }: GlassLensPro
       if (!slide || byKey || !next || !old || !view.visible || reduced.matches) {
         target = next
         if (active && !pressed) stop()
+        else if (!active && next) place(next)
+        view.dirty = true
+        engine.wake()
         return
       }
       selectedColor = keepColor
@@ -582,6 +588,12 @@ export function GlassLens({ value, orientation, disabled = false }: GlassLensPro
     mo.observe(root, { attributes: true, attributeFilter: ['aria-orientation', 'data-orientation'] })
     const io = new IntersectionObserver(([entry]) => {
       view.visible = entry.isIntersecting
+      if (entry.isIntersecting) {
+        syncOrientation()
+        sync(false)
+        view.dirty = true
+        engine.wake()
+      }
     })
     io.observe(root)
     const ro = new ResizeObserver(() => {
@@ -589,6 +601,15 @@ export function GlassLens({ value, orientation, disabled = false }: GlassLensPro
       if (!active) sync(false)
     })
     ro.observe(root)
+    // Astro's client router can move a persisted island between pages without the engine
+    // noticing: force a fresh measure and paint once the new page is in place.
+    const onPageLoad = () => {
+      syncOrientation()
+      sync(false)
+      view.dirty = true
+      engine.wake()
+    }
+    document.addEventListener('astro:page-load', onPageLoad)
     engine.add(view)
 
     return () => {
@@ -597,6 +618,7 @@ export function GlassLens({ value, orientation, disabled = false }: GlassLensPro
       io.disconnect()
       ro.disconnect()
       mo.disconnect()
+      document.removeEventListener('astro:page-load', onPageLoad)
       root.removeEventListener('pointerdown', onDown)
       root.removeEventListener('keydown', onKey, { capture: true })
       root.removeEventListener('dragstart', onDragStart)

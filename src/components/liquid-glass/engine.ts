@@ -1660,7 +1660,7 @@ void main() {
   glass = mix(glass, vec3(uBlobLine.w), smoothstep(-uBlobLine.x - aa, -uBlobLine.x + aa, dist) * uBlobLine.y * own);
   vec4 col = mix(outsideCol, vec4(clamp(glass, 0.0, 1.0), 1.0), mask * cover);
   // Front layer (selected labels) sits on the frosted pill and fades as the lens clears.
-  vec4 fg = texture(uFront, gl_FragCoord.xy / uSize) * mask * cover * uFrost * step(0.5, uTextured);
+  vec4 fg = texture(uFront, gl_FragCoord.xy / uSize) * mask * cover * clamp(uFrost * 2.5, 0.0, 1.0) * step(0.5, uTextured);
   outColor = fg + col * (1.0 - fg.a);
 }
 `

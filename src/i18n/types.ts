@@ -68,6 +68,8 @@ export interface UIStrings {
   notFound: {
     title: string;
     message: string;
+    description: string;
     goHome: string;
+    imageAlt: string;
   };
 }
