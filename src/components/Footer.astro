@@ -1,5 +1,6 @@
 ---
 import type { HTMLAttributes } from "astro/types";
+import { execSync } from "node:child_process";
 
 type Props = {
   noMarginTop?: boolean;
@@ -7,6 +8,35 @@ type Props = {
 
 const { noMarginTop = false, class: className, ...attrs } = Astro.props;
 const currentYear = new Date().getFullYear();
+
+const globalWithCommit = globalThis as typeof globalThis & {
+  __footerCommitHash?: string;
+};
+
+const resolveCommitHash = () => {
+  if (globalWithCommit.__footerCommitHash !== undefined) {
+    return globalWithCommit.__footerCommitHash;
+  }
+
+  let hash = "";
+  try {
+    hash = execSync("git rev-parse --short=7 HEAD", {
+      encoding: "utf-8",
+      stdio: ["ignore", "pipe", "ignore"],
+    }).trim();
+  } catch {
+    hash = "";
+  }
+
+  if (!hash) {
+    hash = (process.env.GITHUB_SHA ?? "").slice(0, 7);
+  }
+
+  globalWithCommit.__footerCommitHash = hash;
+  return hash;
+};
+
+const commitHash = resolveCommitHash();
 ---
 
 <footer
@@ -15,17 +45,60 @@ const currentYear = new Date().getFullYear();
 >
   <div class="footer__inner">
     <span class="footer__copy">Copyright &#169; {currentYear} Raven. All rights reserved.</span>
+    {
+      commitHash && (
+        <>
+          <span class="footer__sep" aria-hidden="true">·</span>
+          <span class="footer__commit" title="hash">
+            <svg
+              aria-hidden="true"
+              viewBox="0 0 24 24"
+              width="14"
+              height="14"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            >
+              <circle cx="6" cy="5" r="2.5" />
+              <circle cx="6" cy="19" r="2.5" />
+              <circle cx="18" cy="9" r="2.5" />
+              <path d="M6 7.5v9" />
+              <path d="M18 11.5a6 6 0 0 1-6 6H8.5" />
+            </svg>
+            {commitHash}
+          </span>
+        </>
+      )
+    }
   </div>
 </footer>
 
 <style>
   .footer__inner {
     display: flex;
+    flex-wrap: wrap;
     align-items: center;
     justify-content: center;
+    gap: 6px 8px;
     padding: 24px 0;
     border-top: 1px solid var(--outline-variant);
     color: var(--muted-foreground);
     font-size: 13px;
+  }
+
+  .footer__sep {
+    opacity: 0.6;
+  }
+
+  .footer__commit {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    color: var(--muted-foreground);
+    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    font-size: 12.5px;
+    user-select: text;
   }
 </style>

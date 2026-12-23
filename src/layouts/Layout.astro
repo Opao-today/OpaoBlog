@@ -1,6 +1,7 @@
 ---
 import { Font } from "astro:assets";
 import { ClientRouter } from "astro:transitions";
+import { execSync } from "node:child_process";
 import ImageLightbox from "@/components/ImageLightbox.astro";
 import { resolveDefaultOgImagePath } from "@/utils/resolveDefaultOgImagePath";
 import { getAssetPath } from "@/utils/withBase";
@@ -25,6 +26,42 @@ const {
 
 const socialImageURL = new URL(ogImage, Astro.site ?? Astro.url);
 const rssHref = getAssetPath("rss.xml");
+
+type BuildInfo = { hash: string; deployedAt: string };
+const globalWithBuildInfo = globalThis as typeof globalThis & {
+  __buildInfo?: BuildInfo;
+};
+if (!globalWithBuildInfo.__buildInfo) {
+  let hash = "";
+  try {
+    hash = execSync("git rev-parse --short=7 HEAD", {
+      encoding: "utf-8",
+      stdio: ["ignore", "pipe", "ignore"],
+    }).trim();
+  } catch {
+    hash = "";
+  }
+  if (!hash) hash = (process.env.GITHUB_SHA ?? "").slice(0, 7);
+
+  let deployedAt = "";
+  try {
+    deployedAt = new Intl.DateTimeFormat("zh-CN", {
+      timeZone: site.timezone ?? "Asia/Shanghai",
+      year: "numeric",
+      month: "2-digit",
+      day: "2-digit",
+      hour: "2-digit",
+      minute: "2-digit",
+      second: "2-digit",
+      hour12: false,
+    }).format(new Date());
+  } catch {
+    deployedAt = new Date().toISOString();
+  }
+
+  globalWithBuildInfo.__buildInfo = { hash, deployedAt };
+}
+const buildInfo = globalWithBuildInfo.__buildInfo;
 ---
 
 <!doctype html>
@@ -40,6 +77,8 @@ const rssHref = getAssetPath("rss.xml");
     <link rel="apple-touch-icon" href={getAssetPath("apple-touch-icon.png")} />
     <link rel="canonical" href={canonicalURL} />
     <meta name="generator" content={Astro.generator} />
+    <meta name="build-hash" content={buildInfo.hash} />
+    <meta name="build-time" content={buildInfo.deployedAt} />
 
     <!-- UI / body font (same as cubk.cn) -->
     <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
@@ -145,5 +184,48 @@ const rssHref = getAssetPath("rss.xml");
     <script>
       import "@/scripts/theme";
     </script>
+    <script is:inline>
+
+      (function () {
+        var art =
+          "  ██████╗ ██████╗  █████╗  ██████╗ \n" +
+          " ██╔═══██╗██╔══██╗██╔══██╗██╔═══██╗\n" +
+          " ██║   ██║██████╔╝███████║██║   ██║\n" +
+          " ██║   ██║██╔═══╝ ██╔══██║██║   ██║\n" +
+          " ╚██████╔╝██║     ██║  ██║╚██████╔╝\n" +
+          "  ╚═════╝ ╚═╝     ╚═╝  ╚═╝ ╚═════╝ ";
+        var accent = "color:#4cc2ff;font-weight:700;line-height:1.15;";
+        var title = "color:#e5e5e5;font-size:13px;font-weight:600;";
+        var muted = "color:#9aa0a6;font-size:12px;margin-top:4px;";
+        var pill =
+          "background:#4cc2ff;color:#0b0b0b;padding:2px 8px;border-radius:4px;font-weight:700;";
+        var pillMuted =
+          "background:#2c2c2c;color:#c5c5c5;padding:2px 8px;border-radius:4px;";
+
+        console.log(
+          "%c" + art + "\n" +
+            "%cRaven 的博客 · Raven1337.CV",
+          accent,
+          title
+        );
+
+        var readMeta = function (name) {
+          var el = document.querySelector('meta[name="' + name + '"]');
+          return el ? el.getAttribute("content") || "" : "";
+        };
+        var hash = readMeta("build-hash") || "unknown";
+        var deployedAt = readMeta("build-time") || "unknown";
+        var hashStyle = "color:#4cc2ff;font-size:12px;font-family:monospace;font-weight:700;";
+        var timeStyle = "color:#9aa0a6;font-size:12px;font-family:monospace;";
+        console.log(
+          "%chash %c" + hash + "%c  ·  部署于 %c" + deployedAt,
+          timeStyle,
+          hashStyle,
+          timeStyle,
+          timeStyle
+        );
+      })();
+    </script>
+
   </body>
 </html>
